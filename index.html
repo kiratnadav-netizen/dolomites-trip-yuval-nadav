@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>דולומיטים 2027</title>
+<meta name="theme-color" content="#2c2836">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="דולומיטים">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1eb,#131419);--card:light-dark(#fff,#1d1f26);--ink:light-dark(#1b1c21,#eeece7);--mute:light-dark(#6b6a70,#a3a2a8);--line:light-dark(#e4dfd6,#2c2e37);--rock:#2c2836;--rose:#ff6a4d;--rose2:light-dark(#ffe3da,#4a2620);--roseInk:light-dark(#9a2f1c,#ffb4a2);--ok:light-dark(#2f7d55,#6fd29c);--okBg:light-dark(#dff2e7,#173826)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+h2{font-size:22px;margin:4px 0 10px;font-weight:800}
+h3{font-size:17px;margin:0 0 8px}
+a{color:var(--rose)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--rock);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.hero svg{display:block;width:100%;height:130px}
+.hero .in{position:absolute;inset:env(safe-area-inset-top) 0 0;padding:16px;max-width:760px;margin:0 auto}
+.hero h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
+.hero .sub{opacity:.85;font-size:15px;margin-top:4px}
+.me{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
+.sync{position:absolute;bottom:10px;left:16px;font-size:12px;color:#fff;opacity:.8}
+</style>
+<header class="hero">
+  <svg viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2836"/><stop offset="1" stop-color="#5a3a4a"/></linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8c6b"/><stop offset="1" stop-color="#c9566a"/></linearGradient></defs>
+    <rect width="400" height="130" fill="url(#sky)"/>
+    <path d="M0 130 L0 98 L40 84 L62 60 L78 76 L104 34 L118 54 L132 24 L146 50 L160 30 L176 72 L210 56 L236 80 L270 50 L300 76 L330 62 L360 86 L400 72 L400 130Z" fill="url(#glow)"/>
+    <path d="M0 130 L0 112 L60 102 L120 110 L190 96 L260 108 L330 98 L400 106 L400 130Z" fill="#1c1a24"/>
+  </svg>
+  <div class="in"><h1>דולומיטים</h1><div class="sub" id="heroSub">15–27 ביוני 2027 · ונציה ← מילאנו</div></div>
+  <button class="me" id="meBtn" type="button">מי אני?</button>
+  <div class="sync" id="sync"></div>
+</header>
+
+<style>
+.gate{max-width:420px;margin:40px auto;text-align:center}
+.gate input{width:100%;font-size:24px;text-align:center;letter-spacing:.1em;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);margin:12px 0}
+main{padding-top:14px}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:flex-start}.row>.grow{flex:1}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--rose2);color:var(--roseInk);font-weight:500;white-space:nowrap}
+.tag.ok{background:var(--okBg);color:var(--ok)}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:var(--rose);color:#1b1012;font-weight:700}
+.btn.dark{background:var(--rock);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.add{width:100%;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;scroll-snap-type:x proximity}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:44px;scroll-snap-align:start}
+.chips button.on{background:var(--rock);color:#fff;border-color:var(--rock)}
+.chips button small{display:block;font-size:11px;opacity:.75}
+.chk{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);background:transparent;flex:none;display:grid;place-items:center;padding:0}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.chk.on::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{font-weight:500;background:none;border:0;padding:0;text-align:start;width:100%}
+.item.done .t{text-decoration:line-through;color:var(--mute)}
+.plan{white-space:pre-line}
+.tap{cursor:pointer;text-align:start;width:100%;font:inherit;display:block}
+.dnum{flex:none;width:52px;text-align:center;border-radius:12px;background:var(--rose2);padding:6px 0;font-weight:800;color:var(--roseInk)}
+.dnum small{display:block;font-weight:500;font-size:12px}
+.istoday{outline:2px solid var(--rose)}
+</style>
+<main class="wrap" id="main">
+  <p class="muted" id="status" hidden></p>
+
+  <div class="gate" id="gate" hidden>
+    <h2>כניסה לטיול</h2>
+    <p class="muted">מקלידים את קוד הצוות שקיבלתם בוואטסאפ.</p>
+    <form id="gateForm"><input id="code" inputmode="text" autocomplete="off" aria-label="קוד צוות"><button class="btn" type="submit" style="width:100%">כניסה</button></form>
+    <p class="muted" id="gateErr"></p>
+  </div>
+
+  <!-- TODAY / DAILY CARD -->
+  <style>
+  .wx{display:flex;gap:14px;align-items:center}
+  .wx .deg{font-size:40px;font-weight:800;line-height:1}
+  .wx svg{width:54px;height:54px;flex:none}
+  .leg{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .leg:last-child{border-bottom:0}
+  .leg .dur{font-weight:700;white-space:nowrap}
+  .leg a{flex:none;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+  .count{font-size:44px;font-weight:800;line-height:1;color:var(--rose)}
+  </style>
+  <section class="view" id="v-today">
+    <div class="card" id="countCard"><div class="row"><div class="grow"><div class="muted" id="cdLabel">עד ההמראה</div><div class="count" id="cd">—</div></div><div class="muted" style="text-align:end" id="cdNote"></div></div></div>
+    <div class="chips" id="dayChips" role="tablist" aria-label="בחירת יום"></div>
+    <div id="dayCard"></div>
+    <h2>הבא בתור</h2>
+    <div class="card" id="nextTasks"></div>
+  </section>
+
+  <!-- ROUTE -->
+  <section class="view" id="v-route">
+    <h2>המסלול יום אחרי יום</h2>
+    <p class="muted">לוחצים על יום כדי לערוך. נשמר לשניכם.</p>
+    <div id="days"></div>
+  </section>
+
+  <!-- MAP -->
+  <style>
+  #map{height:min(68vh,560px);border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#d9d4cb}
+  .leaflet-container{font-family:Rubik,system-ui,sans-serif}
+  .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .pin span{transform:rotate(45deg);color:#fff;font:700 12px Rubik,sans-serif}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+  .mapbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  </style>
+  <section class="view" id="v-map">
+    <h2>המפה</h2>
+    <div class="chips" id="mapChips"></div>
+    <div id="map" dir="ltr"></div>
+    <div class="legend"><span><i style="background:#2c2836"></i>לינה</span><span><i style="background:#ff6a4d"></i>מסלול הליכה ותצפית</span><span><i style="background:#3a7bd5"></i>תחבורה</span><span><i style="background:#8a6d3b"></i>היסטוריה</span></div>
+    <p class="muted" id="mapNote">קו הנסיעה מחושב אוטומטית. זמני נסיעה הם הערכה בלי פקקים.</p>
+  </section>
+
+  <!-- TASKS -->
+  <section class="view" id="v-tasks">
+    <h2>משימות</h2>
+    <div class="chips" id="tFilters"></div>
+    <button class="btn add" type="button" id="addTask">משימה חדשה</button>
+    <div class="card" id="tasks"></div>
+  </section>
+
+  <!-- MONEY -->
+  <style>
+  .bars .b{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+  .bars .track{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bars .fill{height:100%;background:var(--rose);border-radius:99px}
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .kpi b{display:block;font-size:24px;font-weight:800}
+  </style>
+  <section class="view" id="v-money">
+    <h2 id="moneyTitle">התקציב</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h3>לפי קטגוריה</h3><div class="bars" id="catBars"></div></div>
+    <div class="card" id="balance"></div>
+    <button class="btn add" type="button" id="addExp">הוצאה חדשה</button>
+    <div class="card" id="expenses"></div>
+    <p class="muted" id="rateNote"></p>
+  </section>
+
+  <!-- MORE -->
+  <section class="view" id="v-more">
+    <div class="chips" id="moreTabs"></div>
+    <div id="m-bookings">
+      <button class="btn add" type="button" id="addBooking">הזמנה חדשה</button>
+      <div id="bookings"></div>
+    </div>
+    <div id="m-gear" hidden>
+      <div class="chips" id="gFilters"></div>
+      <button class="btn add" type="button" id="addGear">פריט חדש</button>
+      <div id="gear"></div>
+    </div>
+    <div id="m-ideas" hidden>
+      <form id="ideaForm" class="card"><label class="muted" for="ideaText">רעיון, מסעדה שמישהו המליץ, משהו שחסר באפליקציה</label><textarea id="ideaText" style="width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);margin:8px 0;font-size:16px"></textarea><button class="btn" type="submit">הוסף</button></form>
+      <div class="card" id="ideas"></div>
+    </div>
+    <div id="m-settings" hidden>
+      <div class="card"><h3>מי אני</h3><p class="muted">הבחירה נשמרת בטלפון הזה בלבד.</p><button class="btn dark" type="button" id="whoBtn2">החלפה</button></div>
+      <div class="card"><h3>יציאה</h3><p class="muted">מוחק את קוד הצוות מהטלפון הזה.</p><button class="btn ghost" type="button" id="logout">יציאה</button></div>
+    </div>
+  </section>
+</main>
+
+<style>
+nav.tabs{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:1000}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);text-decoration:none;min-height:56px;justify-content:center;border-radius:10px}
+nav.tabs a.on{color:var(--rose);font-weight:700}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:fixed;inset:0;background:rgba(10,10,14,.5);display:none;z-index:2000;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.sheet input,.sheet textarea,.sheet select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;min-height:44px}
+.sheet textarea{min-height:120px}
+.sheet .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.who{display:flex;gap:10px;margin-top:12px}.who button{flex:1;font-size:20px;padding:18px}
+</style>
+<nav class="tabs" id="tabs" hidden>
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>היום</a>
+  <a href="#route" data-v="route"><svg viewBox="0 0 24 24"><path d="M3 20l6-12 4 6 3-4 5 10z"/></svg>מסלול</a>
+  <a href="#map" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>מפה</a>
+  <a href="#tasks" data-v="tasks"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>משימות</a>
+  <a href="#money" data-v="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>כסף</a>
+  <a href="#more" data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>עוד</a>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="config.js"></script>
+<script>
+{
+/* ======================= config & constants ======================= */
+const CFG=window.TRIP_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PEOPLE=['נדב','יובל'];
+const START=new Date(2027,5,15,18,0),END=new Date(2027,5,27,5,15);
+const DOW=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'];
+const TRIP_DAYS=Array.from({length:13},(_,i)=>'2027-06-'+String(15+i).padStart(2,'0'));
+const COLS=['tasks','days','bookings','ideas','expenses','gear','meta'];
+
+/* places: [name, lat, lng, kind]  kind: h=hotel, w=walk/view, t=transport, x=history */
+const P={
+ VCE:['שדה התעופה ונציה',45.5053,12.3519,'t'],
+ VEN:['ונציה',45.4371,12.3326,'h'],
+ PROMA:['Piazzale Roma – איסוף רכב',45.4380,12.3186,'t'],
+ BRAIES:['לאגו די בראייס',46.6946,12.0855,'w'],
+ SANC:['Post Hotel, סן קנדידו',46.7326,12.2803,'h'],
+ AURONZO:['רפוג׳יו אאורונצו – טרה צ׳ימה',46.6122,12.2956,'w'],
+ LOCATELLI:['רפוג׳יו לוקטלי – מבט על טרה צ׳ימה',46.6353,12.3053,'w'],
+ CADINI:['תצפית קדיני די מיזורינה',46.6075,12.2847,'w'],
+ MISURINA:['אגם מיזורינה',46.5820,12.2540,'w'],
+ TRECROCI:['פאסו טרה קרוצ׳י – תחילת שביל סורפיס',46.5560,12.2050,'w'],
+ SORAPIS:['לאגו די סורפיס',46.5197,12.2236,'w'],
+ CORTINA:['Dolomiti Lodge Alverà, קורטינה',46.5405,12.1480,'h'],
+ FALZAREGO:['פאסו פלצרגו – רכבל לגצואוי',46.5193,12.0088,'x'],
+ LAGAZUOI:['לגצואוי – מנהרות מלחמת העולם הראשונה',46.5285,12.0080,'x'],
+ TORRI:['צ׳ינקווה טורי ורפוג׳יו אוורו',46.5080,12.0470,'x'],
+ GIAU:['פאסו ג׳יאו',46.4831,12.0540,'w'],
+ FEDERA:['לאגו פדרה – קרודה דה לאגו',46.5005,12.1090,'w'],
+ CIAPELA:['מלגה צ׳יאפלה – רכבל המרמולדה',46.4232,11.9097,'x'],
+ FEDAIA:['פאסו פדאיה',46.4610,11.8600,'w'],
+ SELLA:['פאסו סלה – תחילת הקפת הסאסולונגו',46.5085,11.7615,'w'],
+ ORTISEI:['Chalet Hotel Hartmann, אורטיזיי',46.5738,11.6640,'h'],
+ SECEDA:['סצ׳דה',46.6000,11.7240,'w'],
+ SIUSI:['אלפה די סיוזי',46.5420,11.6150,'w'],
+ COMICI:['רפוג׳יו אמיליו קומיצ׳י',46.5240,11.7600,'w'],
+ CAREZZA:['לאגו די קרצה',46.4095,11.5755,'w'],
+ LINATE:['מילאנו לינאטה – החזרת רכב (לאשר סניף)',45.4490,9.2780,'t'],
+ MILAN:['מילאנו',45.4641,9.1919,'h'],
+ MXP:['מלפנסה טרמינל 1',45.6270,8.7110,'t']
+};
+/* per day: drive sequence + weather point */
+const PLAN={
+ '2027-06-15':{drive:[],wx:'VEN',pins:['VCE','VEN']},
+ '2027-06-16':{drive:[],wx:'VEN',pins:['VEN']},
+ '2027-06-17':{drive:['PROMA','BRAIES','SANC'],wx:'SANC'},
+ '2027-06-18':{drive:['SANC','AURONZO','MISURINA','SANC'],wx:'AURONZO',pins:['LOCATELLI','CADINI']},
+ '2027-06-19':{drive:['SANC','TRECROCI','CORTINA'],wx:'TRECROCI',pins:['SORAPIS']},
+ '2027-06-20':{drive:['CORTINA','FALZAREGO','CORTINA'],wx:'FALZAREGO',pins:['LAGAZUOI','TORRI']},
+ '2027-06-21':{drive:['CORTINA','GIAU','CORTINA'],wx:'GIAU',pins:['FEDERA']},
+ '2027-06-22':{drive:['CORTINA','CIAPELA','FEDAIA','SELLA','ORTISEI'],wx:'CIAPELA'},
+ '2027-06-23':{drive:[],wx:'SECEDA',pins:['ORTISEI','SECEDA']},
+ '2027-06-24':{drive:['ORTISEI','SELLA','ORTISEI'],wx:'SELLA',pins:['COMICI','SIUSI']},
+ '2027-06-25':{drive:['ORTISEI','CAREZZA','LINATE'],wx:'CAREZZA',pins:['MILAN']},
+ '2027-06-26':{drive:[],wx:'MILAN',pins:['MILAN','MXP']},
+ '2027-06-27':{drive:[],wx:null,pins:[]}
+};
+
+const S={tasks:[],days:[],bookings:[],ideas:[],expenses:[],gear:[],meta:[],tFilter:'open',gFilter:'all',day:null,mapDay:'all',more:'bookings'};
+let who=null,code=null,polling=null,lastPull=0;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ======================= helpers ======================= */
+const pad=n=>String(n).padStart(2,'0');
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtWhen=iso=>{if(!iso)return'';const d=new Date(iso);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const dayLabel=k=>{const [y,m,d]=k.split('-').map(Number);return{num:d,dow:DOW[new Date(y,m-1,d).getDay()]}};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sortTasks=(a,b)=>(!!a.done-!!b.done)||((a.prio||3)-(b.prio||3))||String(a.due||'z').localeCompare(String(b.due||'z'));
+const fmtMin=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' ש׳'+(r?' '+r+' ד׳':'')):(r+' ד׳')};
+const money=(n,c)=>(c==='EUR'?'€':'₪')+Math.round(n).toLocaleString('he-IL');
+function setWho(n){who=n;if(n)ls.set('dolo-who',n);$('meBtn').textContent=n?('אני '+n):'מי אני?'}
+
+/* ======================= backend (Supabase RPC) ======================= */
+async function rpc(fn,body){
+  const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(t||('HTTP '+r.status));e.status=r.status;e.bad=/bad code/.test(t);throw e}
+  const txt=await r.text();return txt?JSON.parse(txt):null}
+async function pull(){
+  if(!code)return;
+  try{const rows=await rpc('trip_pull',{p_code:code});
+    const next={};COLS.forEach(c=>next[c]=[]);
+    (rows||[]).forEach(r=>{if(next[r.col])next[r.col].push({...r.data,id:r.id,_at:r.updated_at})});
+    COLS.forEach(c=>S[c]=next[c]);lastPull=Date.now();
+    ls.set('dolo-cache',JSON.stringify(next));
+    $('sync').textContent='עודכן '+pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+    renderAll();return true
+  }catch(e){if(e.bad){logout('הקוד לא נכון');return false}$('sync').textContent='אין חיבור – מוצג עותק שמור';return false}}
+async function save(col,id,obj){const o={...obj};delete o.id;delete o._at;
+  const L=S[col],i=L.findIndex(x=>x.id===id);if(i>=0)L[i]={...o,id};else L.push({...o,id});renderAll();
+  try{await rpc('trip_put',{p_code:code,p_col:col,p_id:id,p_data:o})}catch(e){toast('לא נשמר – אין חיבור. נסו שוב.')}}
+async function del(col,id){S[col]=S[col].filter(x=>x.id!==id);renderAll();
+  try{await rpc('trip_del',{p_code:code,p_col:col,p_id:id})}catch(e){toast('לא נמחק – אין חיבור')}}
+function toast(m){$('status').textContent=m;$('status').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('status').hidden=true,5000)}
+
+/* ======================= gate ======================= */
+function showApp(on){$('gate').hidden=on;$('tabs').hidden=!on;document.querySelectorAll('section.view').forEach(s=>s.style.display=on?'':'none');if(on)route()}
+function logout(msg){code=null;ls.del('dolo-code');showApp(false);$('gateErr').textContent=msg||''}
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();const c=$('code').value.trim();if(!c)return;
+  code=c;$('gateErr').textContent='בודק…';const ok=await pull();
+  if(ok){ls.set('dolo-code',c);$('gateErr').textContent='';showApp(true);if(!who)askWho();startPolling()}
+  else if(code){$('gateErr').textContent='אין חיבור כרגע. נסו שוב.'}});
+function startPolling(){clearInterval(polling);polling=setInterval(()=>{if(document.visibilityState==='visible')pull()},20000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&code&&Date.now()-lastPull>8000)pull()});
+
+/* ======================= routing ======================= */
+const VIEWS=['today','route','map','tasks','money','more'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='map')initMap();}
+addEventListener('hashchange',route);
+
+/* ======================= weather ======================= */
+const WX={};
+const wcode=c=>c==null?'':c<=1?'שמשי':c<=3?'מעונן חלקית':c<=48?'ערפל':c<=57?'טפטוף':c<=67?'גשם':c<=77?'שלג':c<=82?'ממטרים':c<=86?'שלג':'סופות רעמים';
+function wicon(c){const sun='<circle cx="27" cy="27" r="10" fill="#ffb347"/>',cloud='<path d="M16 40h24a8 8 0 0 0 0-16 11 11 0 0 0-21-2 7 7 0 0 0-3 18z" fill="#b9bfcc"/>',rain='<path d="M20 44l-3 6M28 44l-3 6M36 44l-3 6" stroke="#3a7bd5" stroke-width="3" stroke-linecap="round"/>',bolt='<path d="M28 42l-5 9h6l-3 7" stroke="#ffb347" stroke-width="3" fill="none"/>';
+  const s=c==null?cloud:c<=1?sun:c<=3?sun+cloud:c<=48?cloud:c<=82?cloud+rain:c<=86?cloud:cloud+bolt;return '<svg viewBox="0 0 54 60" aria-hidden="true">'+s+'</svg>'}
+async function weather(dayKey){const p=PLAN[dayKey];if(!p||!p.wx)return null;const k=dayKey+p.wx;if(WX[k])return WX[k];
+  const [name,lat,lng]=P[p.wx];const target=new Date(dayKey+'T12:00:00');const diff=(target-new Date())/864e5;
+  try{let url,kind;
+    if(diff<=15&&diff>-2){url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&start_date='+dayKey+'&end_date='+dayKey;kind='forecast'}
+    else{const ly=dayKey.replace('2027','2026');url='https://archive-api.open-meteo.com/v1/archive?latitude='+lat+'&longitude='+lng+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FRome&start_date='+ly+'&end_date='+ly;kind='lastyear'}
+    const j=await (await fetch(url)).json();const d=j.daily;if(!d||!d.time||!d.time.length)return null;
+    return WX[k]={kind,place:name,code:d.weather_code[0],max:d.temperature_2m_max[0],min:d.temperature_2m_min[0],pop:d.precipitation_probability_max?d.precipitation_probability_max[0]:null,rain:d.precipitation_sum?d.precipitation_sum[0]:null}
+  }catch(e){return null}}
+
+/* ======================= routing (drive times) ======================= */
+const RT=JSON.parse(ls.get('dolo-routes')||'{}');
+async function leg(a,b){const k=a+'>'+b;if(RT[k])return RT[k];
+  const A=P[a],B=P[b];
+  try{const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+A[2]+','+A[1]+';'+B[2]+','+B[1]+'?overview=full&geometries=geojson')).json();
+    const r=j.routes&&j.routes[0];if(!r)return null;
+    RT[k]={min:r.duration/60,km:r.distance/1000,geo:r.geometry.coordinates.filter((_,i,arr)=>i%3===0||i===arr.length-1)};
+    ls.set('dolo-routes',JSON.stringify(RT));return RT[k]}catch(e){return null}}
+const gmaps=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+P[a][1]+','+P[a][2]+'&destination='+P[b][1]+','+P[b][2]+'&travelmode=driving';
+
+/* ======================= TODAY ======================= */
+function renderCount(){const now=new Date();
+  if(now<START){$('cd').textContent=Math.ceil((START-now)/864e5)+' ימים';$('cdLabel').textContent='עד ההמראה';$('cdNote').textContent='אל על · TLV 18:00';}
+  else if(now<END){$('countCard').hidden=true}
+  else{$('cd').textContent='חזרנו';$('cdLabel').textContent='';$('cdNote').textContent=''}}
+function renderChips(){const tk=todayKey();if(!S.day)S.day=TRIP_DAYS.includes(tk)?tk:TRIP_DAYS[0];
+  $('dayChips').innerHTML=TRIP_DAYS.map(k=>{const l=dayLabel(k);return '<button type="button" role="tab" data-dc="'+k+'" class="'+(S.day===k?'on':'')+'" aria-selected="'+(S.day===k)+'">'+l.num+'.6<small>'+l.dow+'</small></button>'}).join('')}
+let dayToken=0;
+async function renderDayCard(){const k=S.day,d=S.days.find(x=>x.id===k)||{id:k},p=PLAN[k]||{drive:[]},tok=++dayToken,l=dayLabel(k);
+  $('dayCard').innerHTML='<div class="card"><div class="row"><div class="dnum">'+l.num+'<small>'+l.dow+'</small></div><div class="grow"><h3 style="font-size:20px;margin:0">'+esc(d.title||'')+'</h3>'+(d.base?'<div class="muted">לינה: '+esc(d.base)+'</div>':'')+'</div><button type="button" class="btn ghost" data-day="'+k+'">עריכה</button></div></div>'+
+   '<div class="card" id="wxBox"><div class="muted">טוען מזג אוויר…</div></div>'+
+   (p.drive.length>1?'<div class="card"><h3>נסיעות היום</h3><div id="legs"><div class="muted">מחשב זמני נסיעה…</div></div></div>':'')+
+   '<div class="card"><h3>התוכנית</h3><div class="plan">'+esc(d.plan||'עוד אין תוכנית.')+'</div>'+(d.notes?'<p class="muted plan">'+esc(d.notes)+'</p>':'')+'</div>';
+  const w=await weather(k);if(tok!==dayToken)return;
+  $('wxBox').innerHTML=w?('<div class="wx">'+wicon(w.code)+'<div class="grow"><div class="deg">'+Math.round(w.max)+'°</div><div>'+wcode(w.code)+' · לילה '+Math.round(w.min)+'°'+(w.pop!=null?' · סיכוי לגשם '+w.pop+'%':'')+(w.rain!=null?' · משקעים '+w.rain+' מ״מ':'')+'</div><div class="muted">'+esc(w.place)+' · '+(w.kind==='forecast'?'תחזית':'ככה היה באותו יום בשנה שעברה. התחזית האמיתית נפתחת כשבועיים לפני')+'</div></div></div>'):'<div class="muted">אין נתוני מזג אוויר ליום הזה.</div>';
+  if(p.drive.length>1){let html='',tot=0,okAll=true;
+    for(let i=0;i<p.drive.length-1;i++){const a=p.drive[i],b=p.drive[i+1],r=await leg(a,b);if(tok!==dayToken)return;
+      if(r)tot+=r.min;else okAll=false;
+      html+='<div class="leg"><div class="grow"><div>'+esc(P[a][0])+' ← '+esc(P[b][0])+'</div><div class="muted">'+(r?Math.round(r.km)+' ק״מ':'')+'</div></div><div class="dur">'+(r?fmtMin(r.min):'—')+'</div><a href="'+gmaps(a,b)+'" target="_blank" rel="noopener">ניווט</a></div>'}
+    $('legs').innerHTML=html+'<p class="muted" style="margin:8px 0 0">סה״כ נהיגה: '+fmtMin(tot)+(okAll?'':' (חלק מהקטעים לא חושבו)')+'. הערכה בלי פקקים ועצירות.</p>'}}
+function renderToday(){renderCount();renderChips();renderDayCard();
+  const open=S.tasks.filter(t=>!t.done).sort(sortTasks).slice(0,5);
+  $('nextTasks').innerHTML=open.length?open.map(taskRow).join(''):'<p class="muted">אין משימות פתוחות.</p>'}
+
+/* ======================= ROUTE ======================= */
+function dayRow(d){const l=dayLabel(d.id);return '<button type="button" class="card tap'+(d.id===todayKey()?' istoday':'')+'" data-day="'+esc(d.id)+'"><div class="row"><div class="dnum">'+l.num+'<small>'+l.dow+'</small></div><div class="grow"><div style="font-weight:800;font-size:18px">'+esc(d.title||'')+'</div>'+(d.base?'<div class="muted">לינה: '+esc(d.base)+'</div>':'')+'<div class="plan" style="margin-top:6px">'+esc(d.plan||'')+'</div></div></div></button>'}
+function renderDays(){$('days').innerHTML=S.days.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(dayRow).join('')||'<p class="muted">עוד אין ימים.</p>'}
+
+/* ======================= TASKS ======================= */
+function taskRow(t){const meta=[t.who?('אחראי: '+t.who):'',t.due?('עד '+t.due):'',t.cat||''].filter(Boolean).join(' · ');
+  return '<div class="item'+(t.done?' done':'')+'"><button type="button" class="chk'+(t.done?' on':'')+'" data-chk="tasks:'+esc(t.id)+'" aria-label="סימון"></button><div class="grow"><button type="button" class="t" data-task="'+esc(t.id)+'">'+esc(t.title)+(t.prio===1&&!t.done?' <span class="tag">דחוף</span>':'')+'</button><div class="muted">'+esc(meta)+'</div>'+(t.done?'<div class="muted">'+esc(t.doneBy||'')+' סגר/ה ב-'+esc(fmtWhen(t.doneAt))+'</div>':'')+(t.note?'<div class="muted">'+esc(t.note)+'</div>':'')+'</div></div>'}
+function renderTasks(){const F=[['open','פתוחות'],['mine','שלי'],['done','נסגרו'],['all','הכול']];
+  $('tFilters').innerHTML=F.map(([k,l])=>'<button type="button" data-tf="'+k+'" class="'+(S.tFilter===k?'on':'')+'">'+l+'</button>').join('');
+  let L=S.tasks.slice();if(S.tFilter==='open')L=L.filter(t=>!t.done);if(S.tFilter==='done')L=L.filter(t=>t.done);if(S.tFilter==='mine')L=L.filter(t=>!t.done&&(t.who===who||t.who==='שנינו'));
+  $('tasks').innerHTML=L.sort(sortTasks).map(taskRow).join('')||'<p class="muted">אין כאן כלום.</p>'}
+
+/* ======================= MONEY ======================= */
+function rate(){const m=S.meta.find(x=>x.id==='budget')||{};return Number(m.rate)||Number(ls.get('dolo-rate'))||3.9}
+const toILS=e=>(Number(e.amount)||0)*(e.cur==='EUR'?rate():1);
+fetch('https://api.frankfurter.dev/v1/latest?from=EUR&to=ILS').then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.ILS){ls.set('dolo-rate',j.rates.ILS);ls.set('dolo-rate-date',j.date);renderMoney()}}).catch(()=>{});
+function renderMoney(){const m=S.meta.find(x=>x.id==='budget')||{},E=S.expenses;
+  const paid=E.filter(e=>e.status!=='מתוכנן').reduce((s,e)=>s+toILS(e),0),planned=E.filter(e=>e.status==='מתוכנן').reduce((s,e)=>s+toILS(e),0),target=Number(m.target)||0;
+  $('kpis').innerHTML='<div class="kpi"><span class="muted">שולם</span><b>'+money(paid)+'</b></div><div class="kpi"><span class="muted">מתוכנן עוד</span><b>'+money(planned)+'</b></div><button type="button" class="kpi tap" id="setTarget" style="grid-column:1/-1"><span class="muted">תקציב כולל'+(target?'':' · לחצו להגדרה')+'</span><b>'+(target?money(target)+' <span class="muted" style="font-size:14px;font-weight:400">· נשאר '+money(target-paid-planned)+'</span>':'—')+'</b></button>';
+  const cats={};E.forEach(e=>{const c=e.cat||'אחר';cats[c]=(cats[c]||0)+toILS(e)});const mx=Math.max(1,...Object.values(cats));
+  $('catBars').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>'<div class="b"><span>'+esc(c)+'</span><div class="track"><div class="fill" style="width:'+(v/mx*100)+'%"></div></div><span>'+money(v)+'</span></div>').join('')||'<p class="muted">עוד אין הוצאות.</p>';
+  const by={};PEOPLE.forEach(p=>by[p]=0);E.filter(e=>e.status!=='מתוכנן'&&PEOPLE.includes(e.paidBy)).forEach(e=>by[e.paidBy]+=toILS(e));
+  const diff=(by['נדב']-by['יובל'])/2;
+  $('balance').innerHTML='<h3>מי שילם</h3>'+PEOPLE.map(p=>'<div>'+p+': '+money(by[p])+'</div>').join('')+'<p class="muted" style="margin:8px 0 0">'+(Math.abs(diff)<1?'אתם מאוזנים.':(diff>0?'יובל':'נדב')+' צריך/ה להעביר '+money(Math.abs(diff))+' כדי להתחלק חצי-חצי.')+' הוצאות בלי "מי שילם" לא נספרות כאן.</p>';
+  const L=E.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  $('expenses').innerHTML=L.map(e=>'<button type="button" class="item tap" data-exp="'+esc(e.id)+'" style="background:none;border-inline:0;border-top:0"><div class="grow"><div style="font-weight:500">'+esc(e.title)+'</div><div class="muted">'+[e.cat,e.paidBy?('שילם/ה: '+e.paidBy):'',e.date].filter(Boolean).map(esc).join(' · ')+'</div></div><div style="text-align:end"><div style="font-weight:700">'+(Number(e.amount)?money(e.amount,e.cur):'להשלים')+'</div>'+(e.status==='מתוכנן'?'<span class="tag">מתוכנן</span>':'')+'</div></button>').join('')||'<p class="muted">עוד אין הוצאות.</p>';
+  $('rateNote').textContent='שער יורו: '+rate().toFixed(2)+' ₪'+(ls.get('dolo-rate-date')?' (בנק אירופה, '+ls.get('dolo-rate-date')+')':'')+'. הסכומים בשקלים מחושבים לפי השער הזה.'}
+
+/* ======================= MORE ======================= */
+function renderMore(){const T=[['bookings','הזמנות'],['gear','ציוד'],['ideas','רעיונות'],['settings','הגדרות']];
+  $('moreTabs').innerHTML=T.map(([k,l])=>'<button type="button" data-more="'+k+'" class="'+(S.more===k?'on':'')+'">'+l+'</button>').join('');
+  T.forEach(([k])=>$('m-'+k).hidden=S.more!==k);
+  $('bookings').innerHTML=S.bookings.slice().sort((a,b)=>(a.order||99)-(b.order||99)).map(b=>'<button type="button" class="card tap" data-bk="'+esc(b.id)+'"><div class="row"><div class="grow"><div class="muted">'+esc(b.kind||'')+'</div><div style="font-weight:800">'+esc(b.name||'')+'</div><div>'+esc(b.dates||'')+'</div>'+(b.place?'<div class="muted">'+esc(b.place)+'</div>':'')+(b.price?'<div class="muted">מחיר: '+esc(b.price)+'</div>':'')+(b.conf?'<div class="muted">אישור: '+esc(b.conf)+'</div>':'')+(b.cancelBy?'<div class="muted">ביטול חינם עד: '+esc(b.cancelBy)+'</div>':'')+(b.notes?'<div class="muted plan">'+esc(b.notes)+'</div>':'')+'</div><span class="tag '+(b.status==='מאושר'?'ok':'')+'">'+esc(b.status||'חסר')+'</span></div></button>').join('')||'<p class="muted">עוד אין הזמנות.</p>';
+  const GF=[['all','הכול'],['נדב','נדב'],['יובל','יובל'],['משותף','משותף'],['left','חסר']];
+  $('gFilters').innerHTML=GF.map(([k,l])=>'<button type="button" data-gf="'+k+'" class="'+(S.gFilter===k?'on':'')+'">'+l+'</button>').join('');
+  let G=S.gear.slice();if(PEOPLE.includes(S.gFilter)||S.gFilter==='משותף')G=G.filter(g=>g.who===S.gFilter);if(S.gFilter==='left')G=G.filter(g=>!g.done);
+  const groups={};G.forEach(g=>(groups[g.cat||'שונות']=groups[g.cat||'שונות']||[]).push(g));
+  const total=S.gear.length,done=S.gear.filter(g=>g.done).length;
+  $('gear').innerHTML='<p class="muted">ארוז: '+done+' מתוך '+total+'</p>'+Object.entries(groups).map(([c,arr])=>'<div class="card"><h3>'+esc(c)+'</h3>'+arr.sort((a,b)=>String(a.title).localeCompare(String(b.title))).map(g=>'<div class="item'+(g.done?' done':'')+'"><button type="button" class="chk'+(g.done?' on':'')+'" data-chk="gear:'+esc(g.id)+'" aria-label="ארוז"></button><div class="grow"><button type="button" class="t" data-gear="'+esc(g.id)+'">'+esc(g.title)+'</button><div class="muted">'+esc(g.who||'')+'</div></div></div>').join('')+'</div>').join('');
+  $('ideas').innerHTML=S.ideas.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(i=>'<div class="item"><div class="grow"><div>'+esc(i.text)+'</div><div class="muted">'+esc(i.by||'')+' · '+esc(fmtWhen(i.at))+'</div></div><button type="button" class="btn ghost" data-delidea="'+esc(i.id)+'" aria-label="מחיקה" style="min-height:36px;padding:4px 10px">✕</button></div>').join('')||'<p class="muted">עוד אין רעיונות.</p>'}
+
+/* ======================= MAP ======================= */
+let map=null,layer=null;
+const KIND={h:['#2c2836','ל'],w:['#ff6a4d','ה'],t:['#3a7bd5','ת'],x:['#8a6d3b','ה']};
+function pinIcon(kind,label){const [c]=KIND[kind]||KIND.w;return L.divIcon({className:'',html:'<div class="pin" style="background:'+c+'"><span>'+esc(label)+'</span></div>',iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]})}
+function initMap(){if(!window.L){$('mapNote').textContent='המפה לא נטענה. בדקו חיבור.';return}
+  if(!map){map=L.map('map',{zoomControl:true,attributionControl:true});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+    layer=L.layerGroup().addTo(map)}
+  setTimeout(()=>map.invalidateSize(),50);renderMapChips();drawMap()}
+function renderMapChips(){$('mapChips').innerHTML='<button type="button" data-md="all" class="'+(S.mapDay==='all'?'on':'')+'">כל הטיול</button>'+TRIP_DAYS.map(k=>{const l=dayLabel(k);return '<button type="button" data-md="'+k+'" class="'+(S.mapDay===k?'on':'')+'">'+l.num+'.6<small>'+l.dow+'</small></button>'}).join('')}
+async function drawMap(){if(!map)return;layer.clearLayers();const tok=++drawMap.t;
+  const days=S.mapDay==='all'?TRIP_DAYS:[S.mapDay];const ids=new Set(),legs=[];
+  days.forEach(k=>{const p=PLAN[k];if(!p)return;p.drive.forEach(x=>ids.add(x));(p.pins||[]).forEach(x=>ids.add(x));for(let i=0;i<p.drive.length-1;i++)legs.push([p.drive[i],p.drive[i+1],k])});
+  if(S.mapDay==='all'){['VCE','MXP'].forEach(x=>ids.add(x))}
+  const dayOf={};TRIP_DAYS.forEach(k=>{const p=PLAN[k];[...p.drive,...(p.pins||[])].forEach(x=>{(dayOf[x]=dayOf[x]||[]).push(dayLabel(k).num+'.6')})});
+  const pts=[];ids.forEach(id=>{const [n,la,ln,kind]=P[id];pts.push([la,ln]);
+    L.marker([la,ln],{icon:pinIcon(kind,(dayOf[id]||[''])[0].split('.')[0])}).bindPopup('<b>'+esc(n)+'</b><br>'+esc((dayOf[id]||[]).filter((v,i,a)=>a.indexOf(v)===i).join(', '))+'<br><a href="https://www.google.com/maps/search/?api=1&query='+la+','+ln+'" target="_blank" rel="noopener">פתיחה במפות</a>').addTo(layer)});
+  if(pts.length)map.fitBounds(L.latLngBounds(pts).pad(.15),{maxZoom:12});
+  for(const [a,b] of legs){const r=await leg(a,b);if(tok!==drawMap.t)return;
+    const line=r?r.geo.map(([x,y])=>[y,x]):[[P[a][1],P[a][2]],[P[b][1],P[b][2]]];
+    L.polyline(line,{color:'#2c2836',weight:5,opacity:.85,dashArray:r?null:'6 8'}).addTo(layer);
+    L.polyline(line,{color:'#ff6a4d',weight:2,opacity:.95}).bindTooltip(r?fmtMin(r.min)+' · '+Math.round(r.km)+' ק״מ':'').addTo(layer)}}
+drawMap.t=0;
+
+/* ======================= sheet editors ======================= */
+function openSheet(html,onSave,onDel){$('sheetBox').innerHTML=html+'<div class="acts"><button type="button" class="btn" id="shSave">שמירה</button><button type="button" class="btn ghost" id="shCancel">ביטול</button>'+(onDel?'<button type="button" class="btn ghost" id="shDel">מחיקה</button>':'')+'</div>';
+  $('sheet').classList.add('on');$('shCancel').onclick=closeSheet;$('shSave').onclick=async()=>{await onSave();closeSheet()};
+  if(onDel)$('shDel').onclick=()=>{$('shDel').textContent='לחיצה נוספת מוחקת';$('shDel').onclick=async()=>{await onDel();closeSheet()}}}
+function closeSheet(){$('sheet').classList.remove('on')}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+const fld=(id,label,val,type)=>'<label for="'+id+'">'+label+'</label>'+(type==='area'?'<textarea id="'+id+'">'+esc(val)+'</textarea>':Array.isArray(type)?'<select id="'+id+'">'+type.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input id="'+id+'" '+(type==='num'?'inputmode="decimal" ':'')+(type==='date'?'type="date" ':'')+'value="'+esc(val)+'">');
+const v=id=>$(id).value.trim();
+const stamp=()=>({editedBy:who||'',editedAt:new Date().toISOString()});
+function editTask(t){t=t||{};openSheet('<h2>'+(t.id?'עריכת משימה':'משימה חדשה')+'</h2>'+fld('fT','מה צריך לעשות',t.title||'')+fld('fW','אחראי',t.who||who||'שנינו',['נדב','יובל','שנינו'])+fld('fD','עד מתי',t.due||'')+fld('fC','קטגוריה',t.cat||'')+fld('fP','חשיבות',t.prio===1?'דחוף':'רגיל',['רגיל','דחוף'])+fld('fN','הערה',t.note||'','area'),
+  ()=>save('tasks',t.id||uid('t'),{...t,title:v('fT')||'משימה',who:v('fW'),due:v('fD'),cat:v('fC'),prio:v('fP')==='דחוף'?1:3,note:v('fN'),done:!!t.done,...stamp()}),t.id?()=>del('tasks',t.id):null)}
+function editDay(d){openSheet('<h2>עריכת '+d.id.slice(8)+'.6</h2>'+fld('fT','כותרת',d.title||'')+fld('fB','לינה',d.base||'')+fld('fP','תוכנית (שורה לכל דבר)',d.plan||'','area')+fld('fN','הערות',d.notes||'','area'),
+  ()=>save('days',d.id,{...d,title:v('fT'),base:v('fB'),plan:$('fP').value,notes:$('fN').value,...stamp()}))}
+function editBooking(b){b=b||{};openSheet('<h2>'+(b.id?'עריכת הזמנה':'הזמנה חדשה')+'</h2>'+fld('fK','סוג',b.kind||'מלון',['טיסה','מלון','רכב','מסעדה','כרטיס','ביטוח','אחר'])+fld('fNm','שם',b.name||'')+fld('fDt','תאריכים',b.dates||'')+fld('fPl','מקום / כתובת',b.place||'')+fld('fPr','מחיר',b.price||'')+fld('fCf','מספר אישור',b.conf||'')+fld('fCb','ביטול חינם עד',b.cancelBy||'')+fld('fSt','סטטוס',b.status||'חסר',['חסר','בבדיקה','מאושר'])+fld('fNt','הערות',b.notes||'','area'),
+  ()=>save('bookings',b.id||uid('b'),{...b,kind:v('fK'),name:v('fNm')||'הזמנה',dates:v('fDt'),place:v('fPl'),price:v('fPr'),conf:v('fCf'),cancelBy:v('fCb'),status:v('fSt'),notes:$('fNt').value,order:b.order||50,...stamp()}),b.id?()=>del('bookings',b.id):null)}
+function editExp(e){e=e||{};openSheet('<h2>'+(e.id?'עריכת הוצאה':'הוצאה חדשה')+'</h2>'+fld('fT','על מה',e.title||'')+fld('fA','סכום',e.amount||'','num')+fld('fCu','מטבע',e.cur==='EUR'?'יורו':'שקל',['יורו','שקל'])+fld('fC','קטגוריה',e.cat||'אוכל',['טיסות','לינה','רכב ודלק','אוכל','רכבלים ואטרקציות','קניות','אחר'])+fld('fW','מי שילם',e.paidBy||who||'',['','נדב','יובל'])+fld('fS','סטטוס',e.status||'שולם',['שולם','מתוכנן'])+fld('fD','תאריך',e.date||todayKey(),'date'),
+  ()=>save('expenses',e.id||uid('e'),{...e,title:v('fT')||'הוצאה',amount:Number(v('fA').replace(',','.'))||0,cur:v('fCu')==='יורו'?'EUR':'ILS',cat:v('fC'),paidBy:v('fW'),status:v('fS'),date:v('fD'),...stamp()}),e.id?()=>del('expenses',e.id):null)}
+function editGear(g){g=g||{};openSheet('<h2>'+(g.id?'עריכת פריט':'פריט חדש')+'</h2>'+fld('fT','פריט',g.title||'')+fld('fW','של מי',g.who||'משותף',['משותף','נדב','יובל'])+fld('fC','קטגוריה',g.cat||'',['מסמכים וכסף','הליכה','בגדים','ספא וערב','טכנולוגיה','בריאות','שונות']),
+  ()=>save('gear',g.id||uid('g'),{...g,title:v('fT')||'פריט',who:v('fW'),cat:v('fC'),done:!!g.done,...stamp()}),g.id?()=>del('gear',g.id):null)}
+function editTarget(){const m=S.meta.find(x=>x.id==='budget')||{};openSheet('<h2>תקציב כולל</h2>'+fld('fT','סכום בשקלים',m.target||'','num')+fld('fR','שער יורו (ריק = אוטומטי)',m.rate||'','num'),
+  ()=>save('meta','budget',{...m,target:Number(v('fT'))||0,rate:Number(v('fR'))||0}))}
+function askWho(){$('sheetBox').innerHTML='<h2>מי מחזיק את הטלפון?</h2><p class="muted">כך רואים מי סגר כל משימה ומי שילם.</p><div class="who">'+PEOPLE.map(p=>'<button type="button" class="btn dark" data-who="'+p+'">'+p+'</button>').join('')+'</div>';
+  $('sheet').classList.add('on');$('sheetBox').querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{setWho(b.dataset.who);closeSheet();renderAll()})}
+
+/* ======================= events ======================= */
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+  if(x=q('[data-chk]')){const [col,id]=x.dataset.chk.split(':');const it=S[col].find(y=>y.id===id);if(!it)return;if(!who){askWho();return}
+    const done=!it.done;save(col,id,{...it,done,doneBy:done?who:'',doneAt:done?new Date().toISOString():''});return}
+  if(x=q('[data-task]'))return editTask(S.tasks.find(y=>y.id===x.dataset.task));
+  if(x=q('[data-day]'))return editDay(S.days.find(y=>y.id===x.dataset.day)||{id:x.dataset.day});
+  if(x=q('[data-bk]'))return editBooking(S.bookings.find(y=>y.id===x.dataset.bk));
+  if(x=q('[data-exp]'))return editExp(S.expenses.find(y=>y.id===x.dataset.exp));
+  if(x=q('[data-gear]'))return editGear(S.gear.find(y=>y.id===x.dataset.gear));
+  if(x=q('[data-delidea]'))return del('ideas',x.dataset.delidea);
+  if(x=q('[data-tf]')){S.tFilter=x.dataset.tf;return renderTasks()}
+  if(x=q('[data-gf]')){S.gFilter=x.dataset.gf;return renderMore()}
+  if(x=q('[data-more]')){S.more=x.dataset.more;return renderMore()}
+  if(x=q('[data-dc]')){S.day=x.dataset.dc;renderChips();renderDayCard();return}
+  if(x=q('[data-md]')){S.mapDay=x.dataset.md;renderMapChips();drawMap();return}
+  if(q('#setTarget'))return editTarget();
+});
+$('addTask').onclick=()=>editTask();$('addBooking').onclick=()=>editBooking();$('addExp').onclick=()=>editExp();$('addGear').onclick=()=>editGear();
+$('meBtn').onclick=askWho;$('whoBtn2').onclick=askWho;$('logout').onclick=()=>logout('');
+$('ideaForm').addEventListener('submit',e=>{e.preventDefault();const t=v('ideaText');if(!t)return;save('ideas',uid('i'),{text:t,by:who||'',at:new Date().toISOString()});$('ideaText').value=''});
+
+function renderAll(){renderToday();renderDays();renderTasks();renderMoney();renderMore();if(map&&$('v-map').classList.contains('on'))drawMap()}
+
+/* ======================= boot ======================= */
+setWho(ls.get('dolo-who'));
+try{const c=JSON.parse(ls.get('dolo-cache')||'null');if(c)COLS.forEach(k=>S[k]=c[k]||[])}catch(e){}
+if(!CFG.url||!CFG.key){showApp(false);$('gate').hidden=false;$('gateErr').textContent='האתר עוד לא מחובר למסד הנתונים.'}
+else{code=ls.get('dolo-code');
+  if(code){showApp(true);renderAll();pull().then(ok=>{if(ok){startPolling();if(!who)askWho()}})}
+  else showApp(false)}
+}
+</script>
+</body>
+</html>
