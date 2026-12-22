@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>דולומיטים 2027</title>
-<meta name="theme-color" content="#2c2836">
+<meta name="theme-color" content="#2b2140">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="דולומיטים">
@@ -13,160 +13,280 @@
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1eb,#131419);--card:light-dark(#fff,#1d1f26);--ink:light-dark(#1b1c21,#eeece7);--mute:light-dark(#6b6a70,#a3a2a8);--line:light-dark(#e4dfd6,#2c2e37);--rock:#2c2836;--rose:#ff6a4d;--rose2:light-dark(#ffe3da,#4a2620);--roseInk:light-dark(#9a2f1c,#ffb4a2);--ok:light-dark(#2f7d55,#6fd29c);--okBg:light-dark(#dff2e7,#173826)}
+:root{color-scheme:light dark;
+ --bg:light-dark(#f7f4f1,#120e1a);--card:light-dark(#ffffff,#1c1726);--card2:light-dark(#f2ede8,#251f31);
+ --ink:light-dark(#1f1a2b,#f1edf6);--mute:light-dark(#6f6878,#a59fb0);--line:light-dark(#e9e2db,#2f283c);
+ --night:#2b2140;--glow:#ff6b5a;--glow2:#ff9a6e;--glowInk:light-dark(#b8322a,#ffab9c);--glowBg:light-dark(#ffe6e0,#3b1e24);
+ --ok:light-dark(#1f8a5b,#5fd39b);--okBg:light-dark(#dcf3e7,#16301f);
+ --nadav:#3d7fe0;--yuval:#e8558a;
+ --r-ven:#1b8ea3;--r-pus:#ff6b5a;--r-amp:#8a5cf6;--r-gar:#e59a1d;--r-mil:#4b5568;
+ --shadow:0 1px 2px rgba(31,26,43,.06),0 8px 24px rgba(31,26,43,.07);
+ --disp:'Secular One',Rubik,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-h2{font-size:22px;margin:4px 0 10px;font-weight:800}
-h3{font-size:17px;margin:0 0 8px}
-a{color:var(--rose)}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px;border-radius:10px}
+h2{font:400 26px/1.1 var(--disp);margin:6px 0 12px}
+h3{font-size:16px;margin:0 0 10px;font-weight:700}
+a{color:var(--glowInk)}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .muted{color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
+<!-- ============ HERO ============ -->
 <style>
-.hero{background:var(--rock);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.hero svg{display:block;width:100%;height:130px}
-.hero .in{position:absolute;inset:env(safe-area-inset-top) 0 0;padding:16px;max-width:760px;margin:0 auto}
-.hero h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
-.hero .sub{opacity:.85;font-size:15px;margin-top:4px}
-.me{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
-.sync{position:absolute;bottom:10px;left:16px;font-size:12px;color:#fff;opacity:.8}
+.hero{position:relative;color:#fff;background:var(--night);overflow:hidden;padding-top:env(safe-area-inset-top)}
+.hero svg.pano{display:block;width:100%;height:clamp(230px,42vw,320px)}
+body.compact .hero svg.pano{height:clamp(120px,22vw,170px)}
+.hero .in{position:absolute;inset:env(safe-area-inset-top) 0 auto 0;max-width:760px;margin:0 auto;padding:18px 16px}
+.hero .kicker{font-size:14px;opacity:.85;font-weight:500}
+.hero h1{margin:2px 0 0;font:400 clamp(40px,10vw,58px)/1 var(--disp);letter-spacing:-.01em;text-shadow:0 2px 18px rgba(43,33,64,.35)}
+.hero .cd{display:inline-flex;align-items:baseline;gap:8px;margin-top:12px;background:rgba(20,14,30,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);padding:8px 14px;border-radius:999px;font-weight:500}
+.hero .cd b{font:400 26px/1 var(--disp)}
+body.compact .hero .cd,body.compact .hero .kicker{display:none}
+body.compact .hero h1{font-size:34px}
+.me{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(20,14,30,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:18px;display:grid;place-items:center;padding:0}
+.sync{position:absolute;bottom:10px;left:16px;font-size:12px;color:#fff;opacity:.75}
 </style>
 <header class="hero">
-  <svg viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2836"/><stop offset="1" stop-color="#5a3a4a"/></linearGradient>
-    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8c6b"/><stop offset="1" stop-color="#c9566a"/></linearGradient></defs>
-    <rect width="400" height="130" fill="url(#sky)"/>
-    <path d="M0 130 L0 98 L40 84 L62 60 L78 76 L104 34 L118 54 L132 24 L146 50 L160 30 L176 72 L210 56 L236 80 L270 50 L300 76 L330 62 L360 86 L400 72 L400 130Z" fill="url(#glow)"/>
-    <path d="M0 130 L0 112 L60 102 L120 110 L190 96 L260 108 L330 98 L400 106 L400 130Z" fill="#1c1a24"/>
+  <svg class="pano" viewBox="0 0 800 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2140"/><stop offset=".45" stop-color="#7a3f6e"/><stop offset=".8" stop-color="#e8738a"/><stop offset="1" stop-color="#ffb08a"/></linearGradient>
+      <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb59a"/><stop offset=".55" stop-color="#ff7d6b"/><stop offset="1" stop-color="#d4556f"/></linearGradient>
+      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b4a72"/><stop offset="1" stop-color="#5d2f5a"/></linearGradient>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57aa0"/><stop offset="1" stop-color="#8a5a88"/></linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#2b2140" stop-opacity="0"/><stop offset="1" stop-color="#2b2140" stop-opacity=".55"/></linearGradient>
+    </defs>
+    <rect width="800" height="320" fill="url(#sky)"/>
+    <circle cx="610" cy="236" r="44" fill="#ffd6a8" opacity=".55"/>
+    <circle cx="610" cy="236" r="26" fill="#ffe7c7" opacity=".9"/>
+    <g fill="#fff" opacity=".7"><circle cx="90" cy="40" r="1.4"/><circle cx="180" cy="22" r="1"/><circle cx="300" cy="55" r="1.2"/><circle cx="420" cy="30" r="1"/><circle cx="520" cy="62" r="1.3"/><circle cx="700" cy="36" r="1.1"/><circle cx="760" cy="80" r="1"/><circle cx="40" cy="96" r="1"/></g>
+    <path d="M0 250 L60 214 L110 228 L170 190 L230 222 L300 196 L360 224 L430 200 L500 230 L560 206 L640 232 L720 204 L800 226 L800 320 L0 320Z" fill="url(#far)" opacity=".85"/>
+    <!-- main massif: towers like Tre Cime / Cinque Torri -->
+    <path d="M120 320 L150 250 L168 262 L190 168 L204 176 L214 120 L226 128 L236 92 L250 104 L262 150 L276 140 L292 206 L318 186 L340 240 L372 224 L398 150 L412 158 L424 108 L438 118 L450 72 L462 84 L470 64 L482 80 L494 132 L508 124 L522 190 L548 170 L578 236 L612 214 L650 262 L700 248 L760 286 L800 280 L800 320Z" fill="url(#lit)"/>
+    <path d="M236 92 L250 104 L262 150 L276 140 L292 206 L318 186 L340 240 L300 320 L232 320 L246 210 Z M470 64 L482 80 L494 132 L508 124 L522 190 L548 170 L578 236 L540 320 L474 320 L486 200Z" fill="url(#shade)" opacity=".75"/>
+    <path d="M214 120 L226 128 L236 92 L232 140Z M450 72 L462 84 L470 64 L466 110Z M424 108 L438 118 L432 150Z" fill="#fff" opacity=".35"/>
+    <path d="M0 300 L50 282 L90 292 L140 270 L200 288 L260 276 L330 294 L400 278 L470 296 L540 280 L620 298 L700 282 L800 296 L800 320 L0 320Z" fill="#2b2140"/>
+    <g fill="#1d1630"><path d="M40 300 l8 -26 l8 26z"/><path d="M62 302 l6 -18 l6 18z"/><path d="M640 302 l9 -30 l9 30z"/><path d="M664 300 l6 -20 l6 20z"/><path d="M718 298 l7 -22 l7 22z"/><path d="M300 304 l7 -20 l7 20z"/></g>
+    <rect width="800" height="320" fill="url(#fade)"/>
   </svg>
-  <div class="in"><h1>דולומיטים</h1><div class="sub" id="heroSub">15–27 ביוני 2027 · ונציה ← מילאנו</div></div>
-  <button class="me" id="meBtn" type="button">מי אני?</button>
+  <div class="in">
+    <div class="kicker">נדב ויובל · 15–27 ביוני 2027</div>
+    <h1>דולומיטים</h1>
+    <div class="cd" id="cdPill"><b id="cd">—</b><span id="cdLabel">ימים להמראה</span></div>
+  </div>
+  <button class="me" id="meBtn" type="button" aria-label="מי אני">?</button>
   <div class="sync" id="sync"></div>
 </header>
 
+<!-- ============ SHARED UI ============ -->
 <style>
-.gate{max-width:420px;margin:40px auto;text-align:center}
-.gate input{width:100%;font-size:24px;text-align:center;letter-spacing:.1em;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);margin:12px 0}
-main{padding-top:14px}
-section.view{display:none}section.view.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:10px;align-items:flex-start}.row>.grow{flex:1}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--rose2);color:var(--roseInk);font-weight:500;white-space:nowrap}
+main{padding-top:16px}
+section.view{display:none}section.view.on{display:block;animation:rise .25s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.row{display:flex;gap:12px;align-items:center}.row>.grow{flex:1}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--glowBg);color:var(--glowInk);font-weight:600;white-space:nowrap;vertical-align:1px}
 .tag.ok{background:var(--okBg);color:var(--ok)}
-.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:var(--rose);color:#1b1012;font-weight:700}
-.btn.dark{background:var(--rock);color:#fff}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
-.add{width:100%;margin-bottom:12px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;scroll-snap-type:x proximity}
-.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:44px;scroll-snap-align:start}
-.chips button.on{background:var(--rock);color:#fff;border-color:var(--rock)}
-.chips button small{display:block;font-size:11px;opacity:.75}
-.chk{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);background:transparent;flex:none;display:grid;place-items:center;padding:0}
-.chk.on{background:var(--ok);border-color:var(--ok)}
+.btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;background:linear-gradient(135deg,var(--glow2),var(--glow));color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(255,107,90,.3)}
+.btn.dark{background:var(--night);box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500;box-shadow:none}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:12px}
+.add{width:100%;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.add::before{content:"+";font-size:22px;line-height:1;font-weight:400}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 14px;min-height:44px;scroll-snap-align:start;font-weight:500;transition:background .15s}
+.chips button.on{background:light-dark(var(--night),#f1edf6);color:light-dark(#fff,#1f1a2b);border-color:transparent}
+.chips button.on{box-shadow:0 4px 12px rgba(43,33,64,.25)}
+.daychip{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:8px 10px!important;position:relative}
+.daychip b{font:400 22px/1 var(--disp)}
+.daychip small{font-size:12px;opacity:.75}
+.daychip i{position:absolute;bottom:5px;width:18px;height:3px;border-radius:2px}
+.chk{width:30px;height:30px;border-radius:10px;border:2px solid var(--mute);background:transparent;flex:none;display:grid;place-items:center;padding:0;transition:background .15s,border-color .15s}
+.chk.on{background:var(--ok);border-color:var(--ok);animation:pop .3s ease}
 .chk.on::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
-.item:last-child{border-bottom:0}
-.item .t{font-weight:500;background:none;border:0;padding:0;text-align:start;width:100%}
+.item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0;padding-bottom:2px}.item:first-child{padding-top:2px}
+.item .t{font-weight:500;background:none;border:0;padding:0;text-align:start;width:100%;line-height:1.35}
 .item.done .t{text-decoration:line-through;color:var(--mute)}
+.av{flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.av.n{background:var(--nadav)}.av.y{background:var(--yuval)}.av.b{background:linear-gradient(135deg,var(--nadav) 50%,var(--yuval) 50%)}
+.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;color:var(--mute);font-size:13px}
 .plan{white-space:pre-line}
-.tap{cursor:pointer;text-align:start;width:100%;font:inherit;display:block}
-.dnum{flex:none;width:52px;text-align:center;border-radius:12px;background:var(--rose2);padding:6px 0;font-weight:800;color:var(--roseInk)}
-.dnum small{display:block;font-weight:500;font-size:12px}
-.istoday{outline:2px solid var(--rose)}
+.tap{cursor:pointer;text-align:start;width:100%;font:inherit;display:block;color:inherit}
+.empty{text-align:center;color:var(--mute);padding:18px 8px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sec a,.sec button.link{font-size:14px;background:none;border:0;color:var(--glowInk);font-weight:600;padding:6px 0}
 </style>
-<main class="wrap" id="main">
-  <p class="muted" id="status" hidden></p>
 
-  <div class="gate" id="gate" hidden>
+<main class="wrap" id="main">
+  <p class="card muted" id="status" hidden></p>
+
+  <style>
+  .gate{max-width:420px;margin:24px auto;text-align:center}
+  .gate input{width:100%;font:400 30px/1 var(--disp);text-align:center;letter-spacing:.2em;border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--card);margin:14px 0}
+  </style>
+  <div class="gate card" id="gate" hidden>
     <h2>כניסה לטיול</h2>
-    <p class="muted">מקלידים את קוד הצוות שקיבלתם בוואטסאפ.</p>
-    <form id="gateForm"><input id="code" inputmode="text" autocomplete="off" aria-label="קוד צוות"><button class="btn" type="submit" style="width:100%">כניסה</button></form>
+    <p class="muted">מקלידים את קוד הצוות שקיבלתם בוואטסאפ</p>
+    <form id="gateForm"><input id="code" inputmode="numeric" autocomplete="off" aria-label="קוד צוות"><button class="btn" type="submit" style="width:100%">כניסה</button></form>
     <p class="muted" id="gateErr"></p>
   </div>
 
-  <!-- TODAY / DAILY CARD -->
+  <!-- ============ TODAY ============ -->
   <style>
-  .wx{display:flex;gap:14px;align-items:center}
-  .wx .deg{font-size:40px;font-weight:800;line-height:1}
-  .wx svg{width:54px;height:54px;flex:none}
-  .leg{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-  .leg:last-child{border-bottom:0}
-  .leg .dur{font-weight:700;white-space:nowrap}
-  .leg a{flex:none;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-  .count{font-size:44px;font-weight:800;line-height:1;color:var(--rose)}
+  .prep{display:flex;gap:14px;align-items:center}
+  .ring{flex:none;width:64px;height:64px}
+  .ring circle{fill:none;stroke-width:7}
+  .dayhead{border-radius:20px;color:#fff;padding:18px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .dayhead .n{font:400 64px/0.9 var(--disp);opacity:.95}
+  .dayhead .when{font-weight:600;opacity:.9;font-size:14px}
+  .dayhead .ttl{font:400 24px/1.15 var(--disp);margin-top:6px}
+  .dayhead .base{opacity:.9;font-size:14px;margin-top:4px}
+  .dayhead .edit{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:12px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:600}
+  .dayhead svg.mtn{position:absolute;left:0;bottom:0;width:60%;height:70%;opacity:.16}
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .tiles .card{margin:0}
+  @media(max-width:520px){.tiles{grid-template-columns:1fr}}
+  .wx{display:flex;gap:12px;align-items:center}
+  .wx .deg{font:400 46px/1 var(--disp)}
+  .wx svg{width:60px;height:60px;flex:none}
+  .stepper{position:relative;padding-inline-start:22px}
+  .stepper::before{content:"";position:absolute;inset-inline-start:7px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--line)}
+  .stop{position:relative;padding:2px 0 2px;font-weight:600}
+  .stop::before{content:"";position:absolute;inset-inline-start:-20px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--rc,var(--glow))}
+  .hop{display:flex;align-items:center;gap:8px;padding:8px 0 10px;color:var(--mute);font-size:14px}
+  .hop b{color:var(--ink);font-weight:700}
+  .hop a{margin-inline-start:auto;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:5px 10px;color:var(--ink)}
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .tl li:last-child{border-bottom:0}
+  .tl time{flex:none;width:46px;font-weight:700;color:var(--glowInk);font-variant-numeric:tabular-nums}
+  .tl li.nt time::before{content:"•"}
   </style>
   <section class="view" id="v-today">
-    <div class="card" id="countCard"><div class="row"><div class="grow"><div class="muted" id="cdLabel">עד ההמראה</div><div class="count" id="cd">—</div></div><div class="muted" style="text-align:end" id="cdNote"></div></div></div>
+    <div class="card prep" id="prepCard"></div>
     <div class="chips" id="dayChips" role="tablist" aria-label="בחירת יום"></div>
     <div id="dayCard"></div>
-    <h2>הבא בתור</h2>
+    <div class="sec"><h2>הבא בתור</h2><a href="#tasks">כל המשימות</a></div>
     <div class="card" id="nextTasks"></div>
   </section>
 
-  <!-- ROUTE -->
+  <!-- ============ ROUTE ============ -->
+  <style>
+  .stay{border-radius:20px;overflow:hidden;margin-bottom:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .stay .top{color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:flex-end}
+  .stay .top .grow{flex:1}
+  .stay .top b{display:block;font:400 21px/1.15 var(--disp)}
+  .stay .top small{opacity:.9}
+  .stay .nights{font:400 30px/1 var(--disp);text-align:center}
+  .stay .nights small{display:block;font:500 12px Rubik}
+  .drow{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;text-align:start}
+  .drow .dn{flex:none;width:44px;text-align:center}
+  .drow .dn b{display:block;font:400 24px/1 var(--disp)}
+  .drow .dn small{color:var(--mute);font-size:12px}
+  .drow .tt{font-weight:600}
+  .drow .pv{color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+  .drow.today{background:var(--glowBg)}
+  </style>
   <section class="view" id="v-route">
-    <h2>המסלול יום אחרי יום</h2>
-    <p class="muted">לוחצים על יום כדי לערוך. נשמר לשניכם.</p>
+    <h2>המסלול</h2>
+    <p class="muted" style="margin-top:-6px">לוחצים על יום כדי לערוך. נשמר לשניכם.</p>
     <div id="days"></div>
   </section>
 
-  <!-- MAP -->
+  <!-- ============ MAP ============ -->
   <style>
-  #map{height:min(68vh,560px);border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#d9d4cb}
+  #map{height:min(64vh,560px);border-radius:20px;border:1px solid var(--line);overflow:hidden;background:#e6e1da;box-shadow:var(--shadow)}
   .leaflet-container{font-family:Rubik,system-ui,sans-serif}
-  .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .leaflet-popup-content{direction:rtl;text-align:right;font-size:14px}
+  .pin{width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
   .pin span{transform:rotate(45deg);color:#fff;font:700 12px Rubik,sans-serif}
-  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 2px 4px;font-size:14px}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
-  .mapbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   </style>
   <section class="view" id="v-map">
     <h2>המפה</h2>
     <div class="chips" id="mapChips"></div>
     <div id="map" dir="ltr"></div>
-    <div class="legend"><span><i style="background:#2c2836"></i>לינה</span><span><i style="background:#ff6a4d"></i>מסלול הליכה ותצפית</span><span><i style="background:#3a7bd5"></i>תחבורה</span><span><i style="background:#8a6d3b"></i>היסטוריה</span></div>
+    <div class="legend" id="legend"></div>
     <p class="muted" id="mapNote">קו הנסיעה מחושב אוטומטית. זמני נסיעה הם הערכה בלי פקקים.</p>
   </section>
 
-  <!-- TASKS -->
+  <!-- ============ TASKS ============ -->
   <section class="view" id="v-tasks">
     <h2>משימות</h2>
+    <div class="card prep" id="taskSum"></div>
     <div class="chips" id="tFilters"></div>
     <button class="btn add" type="button" id="addTask">משימה חדשה</button>
-    <div class="card" id="tasks"></div>
+    <div id="tasks"></div>
   </section>
 
-  <!-- MONEY -->
+  <!-- ============ MONEY ============ -->
   <style>
-  .bars .b{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}
-  .bars .track{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
-  .bars .fill{height:100%;background:var(--rose);border-radius:99px}
-  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-  .kpi b{display:block;font-size:24px;font-weight:800}
+  .money-hero{background:var(--night);color:#fff;border-radius:22px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .money-hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,90,.55),transparent 70%)}
+  .money-hero .big{font:400 44px/1 var(--disp);margin:6px 0 4px}
+  .money-hero .sub{display:flex;gap:18px;flex-wrap:wrap;opacity:.9;font-size:14px;position:relative;z-index:1}
+  .money-hero .sub b{display:block;font:400 20px/1.2 var(--disp)}
+  .money-hero button{position:relative;z-index:1}
+  .budget{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px;position:relative;z-index:1}
+  .budget i{display:block;height:100%;background:linear-gradient(90deg,var(--glow2),var(--glow));border-radius:99px}
+  .bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+  .bars .track{height:12px;background:var(--card2);border-radius:99px;overflow:hidden}
+  .bars .fill{height:100%;border-radius:99px}
+  .who2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .who2>div{background:var(--card2);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
+  .who2 b{display:block;font:400 20px/1.1 var(--disp)}
+  .exp{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-inline:0;border-top:0;text-align:start}
+  .exp:last-child{border-bottom:0}
+  .ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+  .ico svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .amt{font:400 19px/1.1 var(--disp);text-align:end;white-space:nowrap}
   </style>
   <section class="view" id="v-money">
-    <h2 id="moneyTitle">התקציב</h2>
-    <div class="kpis" id="kpis"></div>
+    <h2>הכסף</h2>
+    <div id="moneyHero"></div>
     <div class="card"><h3>לפי קטגוריה</h3><div class="bars" id="catBars"></div></div>
-    <div class="card" id="balance"></div>
+    <div class="card"><h3>מי שילם</h3><div id="balance"></div></div>
     <button class="btn add" type="button" id="addExp">הוצאה חדשה</button>
     <div class="card" id="expenses"></div>
     <p class="muted" id="rateNote"></p>
   </section>
 
-  <!-- MORE -->
+  <!-- ============ MORE ============ -->
+  <style>
+  .ticket{display:flex;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);margin-bottom:12px;box-shadow:var(--shadow);width:100%;padding:0;text-align:start}
+  .ticket .stub{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;position:relative}
+  .ticket .stub::after{content:"";position:absolute;inset-inline-end:-7px;top:0;bottom:0;width:14px;background:radial-gradient(circle at 7px 10px,var(--bg) 5px,transparent 5.5px) 0 0/14px 20px repeat-y}
+  .ticket .stub svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ticket .stub small{font-size:11px;font-weight:600;opacity:.95}
+  .ticket .body{flex:1;padding:14px 16px 14px 14px}
+  .ticket .nm{font-weight:700;font-size:17px;line-height:1.3}
+  .ticket .kv{display:flex;gap:6px;color:var(--mute);font-size:14px;margin-top:2px}
+  .ticket .kv b{color:var(--ink);font-weight:500}
+  .ticket.missing{border-style:dashed}
+  .gprog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .gprog>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+  .gprog b{display:block;font:400 22px/1.1 var(--disp)}
+  .gprog .bar{height:6px;border-radius:9px;background:var(--card2);margin-top:8px;overflow:hidden}
+  .gprog .bar i{display:block;height:100%;border-radius:9px}
+  .notes{columns:2 160px;column-gap:12px}
+  .note{break-inside:avoid;border-radius:16px;padding:14px;margin-bottom:12px;position:relative;box-shadow:var(--shadow)}
+  .note:nth-child(4n+1){background:light-dark(#fff1c9,#3a3220)}.note:nth-child(4n+2){background:light-dark(#ffe0e6,#3a2028)}
+  .note:nth-child(4n+3){background:light-dark(#dff0ff,#1d2a3a)}.note:nth-child(4n){background:light-dark(#efe6ff,#2a2140)}
+  .note .x{position:absolute;top:6px;left:6px;border:0;background:none;color:var(--mute);font-size:18px;min-width:32px;min-height:32px}
+  </style>
   <section class="view" id="v-more">
     <div class="chips" id="moreTabs"></div>
     <div id="m-bookings">
@@ -174,13 +294,14 @@ section.view{display:none}section.view.on{display:block}
       <div id="bookings"></div>
     </div>
     <div id="m-gear" hidden>
+      <div class="gprog" id="gprog"></div>
       <div class="chips" id="gFilters"></div>
       <button class="btn add" type="button" id="addGear">פריט חדש</button>
       <div id="gear"></div>
     </div>
     <div id="m-ideas" hidden>
-      <form id="ideaForm" class="card"><label class="muted" for="ideaText">רעיון, מסעדה שמישהו המליץ, משהו שחסר באפליקציה</label><textarea id="ideaText" style="width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);margin:8px 0;font-size:16px"></textarea><button class="btn" type="submit">הוסף</button></form>
-      <div class="card" id="ideas"></div>
+      <form id="ideaForm" class="card"><label class="muted" for="ideaText">רעיון, מסעדה שמישהו המליץ, משהו שחסר באפליקציה</label><textarea id="ideaText" style="width:100%;min-height:84px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);margin:8px 0 10px;font-size:16px"></textarea><button class="btn" type="submit">הוספה</button></form>
+      <div class="notes" id="ideas"></div>
     </div>
     <div id="m-settings" hidden>
       <div class="card"><h3>מי אני</h3><p class="muted">הבחירה נשמרת בטלפון הזה בלבד.</p><button class="btn dark" type="button" id="whoBtn2">החלפה</button></div>
@@ -189,27 +310,32 @@ section.view{display:none}section.view.on{display:block}
   </section>
 </main>
 
+<!-- ============ NAV + SHEET ============ -->
 <style>
-nav.tabs{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:1000}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);text-decoration:none;min-height:56px;justify-content:center;border-radius:10px}
-nav.tabs a.on{color:var(--rose);font-weight:700}
+nav.tabs{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:10px;max-width:560px;margin:0 auto;background:light-dark(rgba(255,255,255,.86),rgba(28,23,38,.86));backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px;z-index:1000;box-shadow:0 10px 30px rgba(31,26,43,.18)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:500;color:var(--mute);text-decoration:none;min-height:54px;justify-content:center;border-radius:18px;transition:background .15s,color .15s}
+nav.tabs a.on{color:#fff;background:linear-gradient(135deg,var(--glow2),var(--glow));font-weight:600;box-shadow:0 4px 12px rgba(255,107,90,.35)}
 nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sheet{position:fixed;inset:0;background:rgba(10,10,14,.5);display:none;z-index:2000;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;background:rgba(18,14,26,.55);display:none;z-index:2000;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .sheet.on{display:flex}
-.sheet .box{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
-.sheet label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
-.sheet input,.sheet textarea,.sheet select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;min-height:44px}
-.sheet textarea{min-height:120px}
-.sheet .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.who{display:flex;gap:10px;margin-top:12px}.who button{flex:1;font-size:20px;padding:18px}
+.sheet .box{background:var(--card);width:100%;max-width:640px;border-radius:26px 26px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:rise .2s ease}
+.sheet .box::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet label{display:block;font-size:14px;color:var(--mute);margin:12px 0 5px;font-weight:500}
+.sheet input,.sheet textarea,.sheet select{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);font-size:16px;min-height:48px}
+.sheet textarea{min-height:130px}
+.sheet .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sheet .acts .btn{flex:1}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.who button{border:0;border-radius:20px;padding:22px 10px;color:#fff;font:400 24px var(--disp);display:flex;flex-direction:column;align-items:center;gap:8px}
+.who button span{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:24px}
 </style>
 <nav class="tabs" id="tabs" hidden>
-  <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>היום</a>
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>היום</a>
   <a href="#route" data-v="route"><svg viewBox="0 0 24 24"><path d="M3 20l6-12 4 6 3-4 5 10z"/></svg>מסלול</a>
   <a href="#map" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>מפה</a>
-  <a href="#tasks" data-v="tasks"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>משימות</a>
-  <a href="#money" data-v="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>כסף</a>
-  <a href="#more" data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>עוד</a>
+  <a href="#tasks" data-v="tasks"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg>משימות</a>
+  <a href="#money" data-v="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg>כסף</a>
+  <a href="#more" data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>עוד</a>
 </nav>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
 
@@ -223,9 +349,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PEOPLE=['נדב','יובל'];
 const START=new Date(2027,5,15,18,0),END=new Date(2027,5,27,5,15);
-const DOW=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'];
+const DOW=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],DOWS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const TRIP_DAYS=Array.from({length:13},(_,i)=>'2027-06-'+String(15+i).padStart(2,'0'));
 const COLS=['tasks','days','bookings','ideas','expenses','gear','meta'];
+
+/* regions: colour per part of the trip */
+const REG={ven:['ונציה','#1b8ea3'],pus:['פוסטריה · סן קנדידו','#ff6b5a'],amp:['אמפצו · קורטינה','#8a5cf6'],gar:['ואל גרדנה · אורטיזיי','#e59a1d'],mil:['מילאנו','#4b5568']};
+const REG_OF=k=>{const d=+k.slice(8);return d<=16?'ven':d<=18?'pus':d<=21?'amp':d<=24?'gar':'mil'};
 
 /* places: [name, lat, lng, kind]  kind: h=hotel, w=walk/view, t=transport, x=history */
 const P={
@@ -258,7 +388,6 @@ const P={
  MILAN:['מילאנו',45.4641,9.1919,'h'],
  MXP:['מלפנסה טרמינל 1',45.6270,8.7110,'t']
 };
-/* per day: drive sequence + weather point */
 const PLAN={
  '2027-06-15':{drive:[],wx:'VEN',pins:['VCE','VEN']},
  '2027-06-16':{drive:[],wx:'VEN',pins:['VEN']},
@@ -283,14 +412,30 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const pad=n=>String(n).padStart(2,'0');
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtWhen=iso=>{if(!iso)return'';const d=new Date(iso);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
-const dayLabel=k=>{const [y,m,d]=k.split('-').map(Number);return{num:d,dow:DOW[new Date(y,m-1,d).getDay()]}};
+const dayInfo=k=>{const [y,m,d]=k.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return{num:d,dow:DOW[w],dows:DOWS[w],idx:TRIP_DAYS.indexOf(k)+1}};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const sortTasks=(a,b)=>(!!a.done-!!b.done)||((a.prio||3)-(b.prio||3))||String(a.due||'z').localeCompare(String(b.due||'z'));
 const fmtMin=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' ש׳'+(r?' '+r+' ד׳':'')):(r+' ד׳')};
 const money=(n,c)=>(c==='EUR'?'€':'₪')+Math.round(n).toLocaleString('he-IL');
-function setWho(n){who=n;if(n)ls.set('dolo-who',n);$('meBtn').textContent=n?('אני '+n):'מי אני?'}
+const avatar=w=>w==='נדב'?'<span class="av n" title="נדב">נ</span>':w==='יובל'?'<span class="av y" title="יובל">י</span>':w?'<span class="av b" title="שנינו"></span>':'';
+function ring(p,col,size){const r=26,c=2*Math.PI*r;return '<svg class="ring" viewBox="0 0 64 64" style="'+(size?'width:'+size+'px;height:'+size+'px':'')+'"><circle cx="32" cy="32" r="'+r+'" stroke="var(--card2)"/><circle cx="32" cy="32" r="'+r+'" stroke="'+col+'" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-family="Secular One,Rubik" font-size="16" fill="currentColor">'+Math.round(p*100)+'%</text></svg>'}
+function setWho(n){who=n;if(n)ls.set('dolo-who',n);const b=$('meBtn');b.textContent=n?n[0]:'?';b.style.background=n==='נדב'?'var(--nadav)':n==='יובל'?'var(--yuval)':''}
+const IC={
+ bed:'<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+ plane:'<path d="M2 16l20-6-3-2-7 2-5-4-2 1 3 5-4 1-2-1-1 1 3 3z"/>',
+ car:'<path d="M5 16h14M6 16l1.5-5h9L18 16M5 16v3M19 16v3"/><circle cx="8" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/>',
+ food:'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>',
+ ticket:'<path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12" stroke-dasharray="2 2"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+ dot:'<circle cx="12" cy="12" r="4"/>',
+ bag:'<path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/>',
+ mtn:'<path d="M3 19l6-11 4 6 3-4 5 9z"/>'
+};
+const svgI=(k)=>'<svg viewBox="0 0 24 24">'+(IC[k]||IC.dot)+'</svg>';
+const KIND_IC={'טיסה':['plane','#3d7fe0'],'מלון':['bed','#8a5cf6'],'רכב':['car','#1b8ea3'],'מסעדה':['food','#ff6b5a'],'כרטיס':['ticket','#e59a1d'],'ביטוח':['shield','#1f8a5b'],'אחר':['dot','#6f6878']};
+const CAT_IC={'טיסות':['plane','#3d7fe0'],'לינה':['bed','#8a5cf6'],'רכב ודלק':['car','#1b8ea3'],'אוכל':['food','#ff6b5a'],'רכבלים ואטרקציות':['mtn','#e59a1d'],'קניות':['bag','#e8558a'],'אחר':['dot','#6f6878']};
 
-/* ======================= backend (Supabase RPC) ======================= */
+/* ======================= backend ======================= */
 async function rpc(fn,body){
   const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'apikey':CFG.key,'Content-Type':'application/json'},/^eyJ/.test(CFG.key)?{'Authorization':'Bearer '+CFG.key}:{}),body:JSON.stringify(body)});
   if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(t||('HTTP '+r.status));e.status=r.status;e.bad=/bad code/.test(t);throw e}
@@ -304,16 +449,16 @@ async function pull(){
     ls.set('dolo-cache',JSON.stringify(next));
     $('sync').textContent='עודכן '+pad(new Date().getHours())+':'+pad(new Date().getMinutes());
     renderAll();return true
-  }catch(e){if(e.bad){logout('הקוד לא נכון');return false}$('sync').textContent='אין חיבור – מוצג עותק שמור';return false}}
+  }catch(e){if(e.bad){logout('הקוד לא נכון');return false}$('sync').textContent='אין חיבור · מוצג עותק שמור';return false}}
 async function save(col,id,obj){const o={...obj};delete o.id;delete o._at;
   const L=S[col],i=L.findIndex(x=>x.id===id);if(i>=0)L[i]={...o,id};else L.push({...o,id});renderAll();
-  try{await rpc('trip_put',{p_code:code,p_col:col,p_id:id,p_data:o})}catch(e){toast('לא נשמר – אין חיבור. נסו שוב.')}}
+  try{await rpc('trip_put',{p_code:code,p_col:col,p_id:id,p_data:o})}catch(e){toast('לא נשמר, אין חיבור. נסו שוב.')}}
 async function del(col,id){S[col]=S[col].filter(x=>x.id!==id);renderAll();
-  try{await rpc('trip_del',{p_code:code,p_col:col,p_id:id})}catch(e){toast('לא נמחק – אין חיבור')}}
+  try{await rpc('trip_del',{p_code:code,p_col:col,p_id:id})}catch(e){toast('לא נמחק, אין חיבור')}}
 function toast(m){$('status').textContent=m;$('status').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('status').hidden=true,5000)}
 
 /* ======================= gate ======================= */
-function showApp(on){$('gate').hidden=on;$('tabs').hidden=!on;document.querySelectorAll('section.view').forEach(s=>s.style.display=on?'':'none');if(on)route()}
+function showApp(on){$('gate').hidden=on;$('tabs').hidden=!on;document.querySelectorAll('section.view').forEach(s=>s.style.display=on?'':'none');$('cdPill').style.visibility=on?'':'hidden';if(on)route()}
 function logout(msg){code=null;ls.del('dolo-code');showApp(false);$('gateErr').textContent=msg||''}
 $('gateForm').addEventListener('submit',async e=>{e.preventDefault();const c=$('code').value.trim();if(!c)return;
   code=c;$('gateErr').textContent='בודק…';const ok=await pull();
@@ -327,14 +472,15 @@ const VIEWS=['today','route','map','tasks','money','more'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  if(v==='map')initMap();}
+  document.body.classList.toggle('compact',v!=='today');
+  if(v==='map')initMap();scrollTo({top:0})}
 addEventListener('hashchange',route);
 
 /* ======================= weather ======================= */
 const WX={};
 const wcode=c=>c==null?'':c<=1?'שמשי':c<=3?'מעונן חלקית':c<=48?'ערפל':c<=57?'טפטוף':c<=67?'גשם':c<=77?'שלג':c<=82?'ממטרים':c<=86?'שלג':'סופות רעמים';
-function wicon(c){const sun='<circle cx="27" cy="27" r="10" fill="#ffb347"/>',cloud='<path d="M16 40h24a8 8 0 0 0 0-16 11 11 0 0 0-21-2 7 7 0 0 0-3 18z" fill="#b9bfcc"/>',rain='<path d="M20 44l-3 6M28 44l-3 6M36 44l-3 6" stroke="#3a7bd5" stroke-width="3" stroke-linecap="round"/>',bolt='<path d="M28 42l-5 9h6l-3 7" stroke="#ffb347" stroke-width="3" fill="none"/>';
-  const s=c==null?cloud:c<=1?sun:c<=3?sun+cloud:c<=48?cloud:c<=82?cloud+rain:c<=86?cloud:cloud+bolt;return '<svg viewBox="0 0 54 60" aria-hidden="true">'+s+'</svg>'}
+function wicon(c){const sun='<circle cx="30" cy="26" r="11" fill="#ffb347"/><g stroke="#ffb347" stroke-width="3" stroke-linecap="round"><path d="M30 6v4M30 42v4M10 26h4M46 26h4M16 12l3 3M41 37l3 3M16 40l3-3M41 15l3-3"/></g>',cloud='<path d="M16 44h26a9 9 0 0 0 0-18 12 12 0 0 0-23-2 8 8 0 0 0-3 20z" fill="#c5cad6"/>',rain='<path d="M21 49l-3 7M30 49l-3 7M39 49l-3 7" stroke="#3d7fe0" stroke-width="3" stroke-linecap="round"/>',bolt='<path d="M31 46l-6 9h7l-4 8" stroke="#ffb347" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const s=c==null?cloud:c<=1?sun:c<=3?sun+cloud:c<=48?cloud:c<=82?cloud+rain:c<=86?cloud:cloud+bolt;return '<svg viewBox="0 0 60 62" aria-hidden="true">'+s+'</svg>'}
 async function weather(dayKey){const p=PLAN[dayKey];if(!p||!p.wx)return null;const k=dayKey+p.wx;if(WX[k])return WX[k];
   const [name,lat,lng]=P[p.wx];const target=new Date(dayKey+'T12:00:00');const diff=(target-new Date())/864e5;
   try{let url,kind;
@@ -344,7 +490,7 @@ async function weather(dayKey){const p=PLAN[dayKey];if(!p||!p.wx)return null;con
     return WX[k]={kind,place:name,code:d.weather_code[0],max:d.temperature_2m_max[0],min:d.temperature_2m_min[0],pop:d.precipitation_probability_max?d.precipitation_probability_max[0]:null,rain:d.precipitation_sum?d.precipitation_sum[0]:null}
   }catch(e){return null}}
 
-/* ======================= routing (drive times) ======================= */
+/* ======================= drive times ======================= */
 const RT=JSON.parse(ls.get('dolo-routes')||'{}');
 async function leg(a,b){const k=a+'>'+b;if(RT[k])return RT[k];
   const A=P[a],B=P[b];
@@ -356,39 +502,57 @@ const gmaps=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+P[a][1]+','+
 
 /* ======================= TODAY ======================= */
 function renderCount(){const now=new Date();
-  if(now<START){$('cd').textContent=Math.ceil((START-now)/864e5)+' ימים';$('cdLabel').textContent='עד ההמראה';$('cdNote').textContent='אל על · TLV 18:00';}
-  else if(now<END){$('countCard').hidden=true}
-  else{$('cd').textContent='חזרנו';$('cdLabel').textContent='';$('cdNote').textContent=''}}
+  if(now<START){$('cd').textContent=Math.ceil((START-now)/864e5);$('cdLabel').textContent='ימים להמראה'}
+  else if(now<END){$('cd').textContent='יום '+(dayInfo(todayKey()).idx||'');$('cdLabel').textContent='בטיול'}
+  else{$('cd').textContent='חזרנו';$('cdLabel').textContent=''}}
+function renderPrep(){const T=S.tasks,done=T.filter(t=>t.done).length,p=T.length?done/T.length:0;
+  const bk=S.bookings,bok=bk.filter(b=>b.status==='מאושר').length;
+  const miss=bk.filter(b=>b.status!=='מאושר').map(b=>b.name);
+  $('prepCard').innerHTML=ring(p,'var(--glow)')+'<div class="grow"><div style="font:400 20px/1.2 var(--disp)">ההכנות לטיול</div><div class="muted">'+done+' מתוך '+T.length+' משימות · '+bok+' מתוך '+bk.length+' הזמנות סגורות</div>'+(miss.length?'<div class="meta">חסר: '+miss.map(m=>'<span class="tag">'+esc(m)+'</span>').join(' ')+'</div>':'')+'</div>'}
 function renderChips(){const tk=todayKey();if(!S.day)S.day=TRIP_DAYS.includes(tk)?tk:TRIP_DAYS[0];
-  $('dayChips').innerHTML=TRIP_DAYS.map(k=>{const l=dayLabel(k);return '<button type="button" role="tab" data-dc="'+k+'" class="'+(S.day===k?'on':'')+'" aria-selected="'+(S.day===k)+'">'+l.num+'.6<small>'+l.dow+'</small></button>'}).join('')}
+  $('dayChips').innerHTML=TRIP_DAYS.map(k=>{const l=dayInfo(k);return '<button type="button" role="tab" data-dc="'+k+'" class="daychip'+(S.day===k?' on':'')+'" aria-selected="'+(S.day===k)+'"><b>'+l.num+'</b><small>'+l.dows+'</small><i style="background:'+REG[REG_OF(k)][1]+'"></i></button>'}).join('');
+  const on=$('dayChips').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
+function planList(txt){const lines=String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean);if(!lines.length)return '<p class="muted">עוד אין תוכנית.</p>';
+  return '<ul class="tl">'+lines.map(l=>{const m=l.match(/^~?(\d{1,2}:\d{2})\s*(.*)$/);return m?'<li><time>'+esc(m[1])+'</time><span>'+esc(m[2])+'</span></li>':'<li class="nt"><time></time><span>'+esc(l)+'</span></li>'}).join('')+'</ul>'}
 let dayToken=0;
-async function renderDayCard(){const k=S.day,d=S.days.find(x=>x.id===k)||{id:k},p=PLAN[k]||{drive:[]},tok=++dayToken,l=dayLabel(k);
-  $('dayCard').innerHTML='<div class="card"><div class="row"><div class="dnum">'+l.num+'<small>'+l.dow+'</small></div><div class="grow"><h3 style="font-size:20px;margin:0">'+esc(d.title||'')+'</h3>'+(d.base?'<div class="muted">לינה: '+esc(d.base)+'</div>':'')+'</div><button type="button" class="btn ghost" data-day="'+k+'">עריכה</button></div></div>'+
-   '<div class="card" id="wxBox"><div class="muted">טוען מזג אוויר…</div></div>'+
-   (p.drive.length>1?'<div class="card"><h3>נסיעות היום</h3><div id="legs"><div class="muted">מחשב זמני נסיעה…</div></div></div>':'')+
-   '<div class="card"><h3>התוכנית</h3><div class="plan">'+esc(d.plan||'עוד אין תוכנית.')+'</div>'+(d.notes?'<p class="muted plan">'+esc(d.notes)+'</p>':'')+'</div>';
+async function renderDayCard(){const k=S.day,d=S.days.find(x=>x.id===k)||{id:k},p=PLAN[k]||{drive:[]},tok=++dayToken,l=dayInfo(k),rg=REG[REG_OF(k)];
+  $('dayCard').innerHTML='<div class="dayhead" style="background:linear-gradient(135deg,'+rg[1]+','+rg[1]+'cc)"><svg class="mtn" viewBox="0 0 24 24" fill="#fff">'+IC.mtn+'</svg><button type="button" class="edit" data-day="'+k+'">עריכה</button><div class="row" style="align-items:flex-end"><div class="n">'+l.num+'</div><div class="grow"><div class="when">יום '+l.idx+' · '+l.dow+' · '+rg[0]+'</div></div></div><div class="ttl">'+esc(d.title||'')+'</div>'+(d.base?'<div class="base">לינה: '+esc(d.base)+'</div>':'')+'</div>'+
+   '<div class="tiles"><div class="card" id="wxBox"><div class="muted">טוען מזג אוויר…</div></div>'+
+   (p.drive.length>1?'<div class="card"><h3>נסיעות היום</h3><div id="legs"><div class="muted">מחשב זמני נסיעה…</div></div></div>':'<div class="card"><h3>נסיעות היום</h3><p class="muted" style="margin:0">'+(k==='2027-06-26'?'בלי רכב. רכבת Malpensa Express לשדה בערב.':k==='2027-06-23'?'בלי נהיגה. הרכבל לסצ׳דה יוצא מאורטיזיי.':'בלי נהיגה היום.')+'</p></div>')+'</div>'+
+   '<div class="card"><h3>התוכנית</h3>'+planList(d.plan)+(d.notes?'<p class="muted plan" style="margin:10px 0 0">'+esc(d.notes)+'</p>':'')+'</div>';
   const w=await weather(k);if(tok!==dayToken)return;
-  $('wxBox').innerHTML=w?('<div class="wx">'+wicon(w.code)+'<div class="grow"><div class="deg">'+Math.round(w.max)+'°</div><div>'+wcode(w.code)+' · לילה '+Math.round(w.min)+'°'+(w.pop!=null?' · סיכוי לגשם '+w.pop+'%':'')+(w.rain!=null?' · משקעים '+w.rain+' מ״מ':'')+'</div><div class="muted">'+esc(w.place)+' · '+(w.kind==='forecast'?'תחזית':'ככה היה באותו יום בשנה שעברה. התחזית האמיתית נפתחת כשבועיים לפני')+'</div></div></div>'):'<div class="muted">אין נתוני מזג אוויר ליום הזה.</div>';
-  if(p.drive.length>1){let html='',tot=0,okAll=true;
-    for(let i=0;i<p.drive.length-1;i++){const a=p.drive[i],b=p.drive[i+1],r=await leg(a,b);if(tok!==dayToken)return;
-      if(r)tot+=r.min;else okAll=false;
-      html+='<div class="leg"><div class="grow"><div>'+esc(P[a][0])+' ← '+esc(P[b][0])+'</div><div class="muted">'+(r?Math.round(r.km)+' ק״מ':'')+'</div></div><div class="dur">'+(r?fmtMin(r.min):'—')+'</div><a href="'+gmaps(a,b)+'" target="_blank" rel="noopener">ניווט</a></div>'}
-    $('legs').innerHTML=html+'<p class="muted" style="margin:8px 0 0">סה״כ נהיגה: '+fmtMin(tot)+(okAll?'':' (חלק מהקטעים לא חושבו)')+'. הערכה בלי פקקים ועצירות.</p>'}}
-function renderToday(){renderCount();renderChips();renderDayCard();
-  const open=S.tasks.filter(t=>!t.done).sort(sortTasks).slice(0,5);
-  $('nextTasks').innerHTML=open.length?open.map(taskRow).join(''):'<p class="muted">אין משימות פתוחות.</p>'}
+  $('wxBox').innerHTML=w?('<h3>מזג אוויר</h3><div class="wx">'+wicon(w.code)+'<div class="grow"><div class="deg">'+Math.round(w.max)+'°</div><div>'+wcode(w.code)+' · לילה '+Math.round(w.min)+'°'+(w.pop!=null?' · גשם '+w.pop+'%':'')+(w.rain!=null&&w.rain>0?' · '+w.rain+' מ״מ':'')+'</div></div></div><p class="muted" style="margin:8px 0 0">'+esc(w.place)+' · '+(w.kind==='forecast'?'תחזית':'ככה היה בשנה שעברה. התחזית נפתחת כשבועיים לפני')+'</p>'):'<h3>מזג אוויר</h3><div class="muted">אין נתונים ליום הזה.</div>';
+  if(p.drive.length>1){let html='<div class="stepper" style="--rc:'+rg[1]+'">',tot=0,okAll=true;
+    for(let i=0;i<p.drive.length;i++){const a=p.drive[i];html+='<div class="stop">'+esc(P[a][0])+'</div>';
+      if(i<p.drive.length-1){const b=p.drive[i+1],r=await leg(a,b);if(tok!==dayToken)return;if(r)tot+=r.min;else okAll=false;
+        html+='<div class="hop"><b>'+(r?fmtMin(r.min):'—')+'</b>'+(r?'<span>· '+Math.round(r.km)+' ק״מ</span>':'')+'<a href="'+gmaps(a,b)+'" target="_blank" rel="noopener">ניווט</a></div>'}}
+    $('legs').innerHTML=html+'</div><p class="muted" style="margin:8px 0 0">סה״כ <b style="color:var(--ink)">'+fmtMin(tot)+'</b> נהיגה'+(okAll?'':' (חלק מהקטעים לא חושבו)')+'. בלי פקקים ועצירות.</p>'}}
+function renderToday(){renderCount();renderPrep();renderChips();renderDayCard();
+  const open=S.tasks.filter(t=>!t.done).sort(sortTasks).slice(0,4);
+  $('nextTasks').innerHTML=open.length?open.map(taskRow).join(''):'<div class="empty">אין משימות פתוחות</div>'}
 
 /* ======================= ROUTE ======================= */
-function dayRow(d){const l=dayLabel(d.id);return '<button type="button" class="card tap'+(d.id===todayKey()?' istoday':'')+'" data-day="'+esc(d.id)+'"><div class="row"><div class="dnum">'+l.num+'<small>'+l.dow+'</small></div><div class="grow"><div style="font-weight:800;font-size:18px">'+esc(d.title||'')+'</div>'+(d.base?'<div class="muted">לינה: '+esc(d.base)+'</div>':'')+'<div class="plan" style="margin-top:6px">'+esc(d.plan||'')+'</div></div></div></button>'}
-function renderDays(){$('days').innerHTML=S.days.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(dayRow).join('')||'<p class="muted">עוד אין ימים.</p>'}
+function renderDays(){const D=S.days.slice().sort((a,b)=>a.id.localeCompare(b.id));if(!D.length){$('days').innerHTML='<div class="empty">עוד אין ימים</div>';return}
+  const groups=[];D.forEach(d=>{const r=REG_OF(d.id),g=groups[groups.length-1];if(g&&g.r===r)g.days.push(d);else groups.push({r,days:[d]})});
+  const tk=todayKey();
+  $('days').innerHTML=groups.map(g=>{const rg=REG[g.r],first=g.days[0],last=g.days[g.days.length-1],hotel=(first.base||'').replace(/\s*–\s*להזמין/,'');
+    const nights=g.days.filter(d=>d.id!=='2027-06-27'&&d.id!=='2027-06-26').length;
+    return '<div class="stay"><div class="top" style="background:linear-gradient(135deg,'+rg[1]+','+rg[1]+'d9)"><div class="grow"><small>'+rg[0]+' · '+dayInfo(first.id).num+'–'+dayInfo(last.id).num+' ביוני</small><b>'+esc(hotel||rg[0])+'</b></div>'+(nights?'<div class="nights">'+nights+'<small>'+(nights===1?'לילה':'לילות')+'</small></div>':'')+'</div>'+
+      g.days.map(d=>{const l=dayInfo(d.id);return '<button type="button" class="drow tap'+(d.id===tk?' today':'')+'" data-day="'+esc(d.id)+'"><div class="dn"><b style="color:'+rg[1]+'">'+l.num+'</b><small>'+l.dows+'</small></div><div class="grow"><div class="tt">'+esc(d.title||'')+'</div><div class="pv">'+esc(String(d.plan||'').split('\n').slice(0,3).join(' · '))+'</div></div></button>'}).join('')+'</div>'}).join('')}
 
 /* ======================= TASKS ======================= */
-function taskRow(t){const meta=[t.who?('אחראי: '+t.who):'',t.due?('עד '+t.due):'',t.cat||''].filter(Boolean).join(' · ');
-  return '<div class="item'+(t.done?' done':'')+'"><button type="button" class="chk'+(t.done?' on':'')+'" data-chk="tasks:'+esc(t.id)+'" aria-label="סימון"></button><div class="grow"><button type="button" class="t" data-task="'+esc(t.id)+'">'+esc(t.title)+(t.prio===1&&!t.done?' <span class="tag">דחוף</span>':'')+'</button><div class="muted">'+esc(meta)+'</div>'+(t.done?'<div class="muted">'+esc(t.doneBy||'')+' סגר/ה ב-'+esc(fmtWhen(t.doneAt))+'</div>':'')+(t.note?'<div class="muted">'+esc(t.note)+'</div>':'')+'</div></div>'}
-function renderTasks(){const F=[['open','פתוחות'],['mine','שלי'],['done','נסגרו'],['all','הכול']];
+function taskRow(t){
+  return '<div class="item'+(t.done?' done':'')+'"><button type="button" class="chk'+(t.done?' on':'')+'" data-chk="tasks:'+esc(t.id)+'" aria-label="סימון"></button><div class="grow"><button type="button" class="t" data-task="'+esc(t.id)+'">'+esc(t.title)+'</button><div class="meta">'+avatar(t.who)+(t.prio===1&&!t.done?'<span class="tag">דחוף</span>':'')+(t.due?'<span>עד '+esc(t.due)+'</span>':'')+(t.cat?'<span>· '+esc(t.cat)+'</span>':'')+'</div>'+(t.done?'<div class="meta">✓ '+esc(t.doneBy||'')+' סגר/ה ב-'+esc(fmtWhen(t.doneAt))+'</div>':'')+(t.note?'<div class="meta">'+esc(t.note)+'</div>':'')+'</div></div>'}
+function renderTasks(){const T=S.tasks,done=T.filter(t=>t.done).length;
+  const openOf=p=>T.filter(t=>!t.done&&(t.who===p||t.who==='שנינו')).length;
+  $('taskSum').innerHTML=ring(T.length?done/T.length:0,'var(--ok)')+'<div class="grow"><div style="font:400 20px/1.2 var(--disp)">'+done+' מתוך '+T.length+' נסגרו</div><div class="meta">'+avatar('נדב')+' <span>'+openOf('נדב')+' פתוחות</span>&nbsp; '+avatar('יובל')+' <span>'+openOf('יובל')+' פתוחות</span></div></div>';
+  const F=[['open','פתוחות'],['mine','שלי'],['urgent','דחוף'],['done','נסגרו'],['all','הכול']];
   $('tFilters').innerHTML=F.map(([k,l])=>'<button type="button" data-tf="'+k+'" class="'+(S.tFilter===k?'on':'')+'">'+l+'</button>').join('');
-  let L=S.tasks.slice();if(S.tFilter==='open')L=L.filter(t=>!t.done);if(S.tFilter==='done')L=L.filter(t=>t.done);if(S.tFilter==='mine')L=L.filter(t=>!t.done&&(t.who===who||t.who==='שנינו'));
-  $('tasks').innerHTML=L.sort(sortTasks).map(taskRow).join('')||'<p class="muted">אין כאן כלום.</p>'}
+  let L=T.slice();if(S.tFilter==='open')L=L.filter(t=>!t.done);if(S.tFilter==='done')L=L.filter(t=>t.done);if(S.tFilter==='urgent')L=L.filter(t=>!t.done&&t.prio===1);if(S.tFilter==='mine')L=L.filter(t=>!t.done&&(t.who===who||t.who==='שנינו'));
+  L.sort(sortTasks);
+  if(!L.length){$('tasks').innerHTML='<div class="card empty">אין כאן כלום</div>';return}
+  const groups={};L.forEach(t=>{const g=t.done?'נסגרו':(t.cat||'כללי');(groups[g]=groups[g]||[]).push(t)});
+  $('tasks').innerHTML=Object.entries(groups).map(([g,arr])=>'<div class="card"><h3>'+esc(g)+' <span class="muted" style="font-weight:400">· '+arr.length+'</span></h3>'+arr.map(taskRow).join('')+'</div>').join('')}
 
 /* ======================= MONEY ======================= */
 function rate(){const m=S.meta.find(x=>x.id==='budget')||{};return Number(m.rate)||Number(ls.get('dolo-rate'))||3.9}
@@ -396,53 +560,58 @@ const toILS=e=>(Number(e.amount)||0)*(e.cur==='EUR'?rate():1);
 fetch('https://api.frankfurter.dev/v1/latest?from=EUR&to=ILS').then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.ILS){ls.set('dolo-rate',j.rates.ILS);ls.set('dolo-rate-date',j.date);renderMoney()}}).catch(()=>{});
 function renderMoney(){const m=S.meta.find(x=>x.id==='budget')||{},E=S.expenses;
   const paid=E.filter(e=>e.status!=='מתוכנן').reduce((s,e)=>s+toILS(e),0),planned=E.filter(e=>e.status==='מתוכנן').reduce((s,e)=>s+toILS(e),0),target=Number(m.target)||0;
-  $('kpis').innerHTML='<div class="kpi"><span class="muted">שולם</span><b>'+money(paid)+'</b></div><div class="kpi"><span class="muted">מתוכנן עוד</span><b>'+money(planned)+'</b></div><button type="button" class="kpi tap" id="setTarget" style="grid-column:1/-1"><span class="muted">תקציב כולל'+(target?'':' · לחצו להגדרה')+'</span><b>'+(target?money(target)+' <span class="muted" style="font-size:14px;font-weight:400">· נשאר '+money(target-paid-planned)+'</span>':'—')+'</b></button>';
+  const pct=target?Math.min(1,(paid+planned)/target):0,missing=E.filter(e=>!Number(e.amount)).length;
+  $('moneyHero').innerHTML='<div class="money-hero"><div style="opacity:.85;font-size:14px;position:relative;z-index:1">שולם עד עכשיו</div><div class="big" style="position:relative;z-index:1">'+money(paid)+'</div><div class="sub"><div>מתוכנן עוד<b>'+money(planned)+'</b></div><div>תקציב<b>'+(target?money(target):'—')+'</b></div>'+(target?'<div>נשאר<b>'+money(target-paid-planned)+'</b></div>':'')+'</div>'+(target?'<div class="budget"><i style="width:'+(pct*100)+'%"></i></div>':'')+'<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1"><button type="button" class="btn sm ghost" id="setTarget" style="color:#fff;border-color:rgba(255,255,255,.35)">'+(target?'עריכת תקציב':'הגדרת תקציב')+'</button>'+(missing?'<span class="tag" style="align-self:center">'+missing+' הוצאות בלי סכום</span>':'')+'</div></div>';
   const cats={};E.forEach(e=>{const c=e.cat||'אחר';cats[c]=(cats[c]||0)+toILS(e)});const mx=Math.max(1,...Object.values(cats));
-  $('catBars').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>'<div class="b"><span>'+esc(c)+'</span><div class="track"><div class="fill" style="width:'+(v/mx*100)+'%"></div></div><span>'+money(v)+'</span></div>').join('')||'<p class="muted">עוד אין הוצאות.</p>';
+  $('catBars').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>'<div class="b"><span>'+esc(c)+'</span><div class="track"><div class="fill" style="width:'+Math.max(2,v/mx*100)+'%;background:'+((CAT_IC[c]||CAT_IC['אחר'])[1])+'"></div></div><span>'+money(v)+'</span></div>').join('')||'<div class="empty">עוד אין הוצאות</div>';
   const by={};PEOPLE.forEach(p=>by[p]=0);E.filter(e=>e.status!=='מתוכנן'&&PEOPLE.includes(e.paidBy)).forEach(e=>by[e.paidBy]+=toILS(e));
   const diff=(by['נדב']-by['יובל'])/2;
-  $('balance').innerHTML='<h3>מי שילם</h3>'+PEOPLE.map(p=>'<div>'+p+': '+money(by[p])+'</div>').join('')+'<p class="muted" style="margin:8px 0 0">'+(Math.abs(diff)<1?'אתם מאוזנים.':(diff>0?'יובל':'נדב')+' צריך/ה להעביר '+money(Math.abs(diff))+' כדי להתחלק חצי-חצי.')+' הוצאות בלי "מי שילם" לא נספרות כאן.</p>';
+  $('balance').innerHTML='<div class="who2">'+PEOPLE.map(p=>'<div>'+avatar(p)+'<div><span class="muted">'+p+'</span><b>'+money(by[p])+'</b></div></div>').join('')+'</div><p class="muted" style="margin:10px 0 0">'+(Math.abs(diff)<1?'אתם מאוזנים.':(diff>0?'יובל':'נדב')+' צריך/ה להעביר '+money(Math.abs(diff))+' כדי להתחלק חצי-חצי.')+' הוצאות בלי "מי שילם" לא נספרות כאן.</p>';
   const L=E.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  $('expenses').innerHTML=L.map(e=>'<button type="button" class="item tap" data-exp="'+esc(e.id)+'" style="background:none;border-inline:0;border-top:0"><div class="grow"><div style="font-weight:500">'+esc(e.title)+'</div><div class="muted">'+[e.cat,e.paidBy?('שילם/ה: '+e.paidBy):'',e.date].filter(Boolean).map(esc).join(' · ')+'</div></div><div style="text-align:end"><div style="font-weight:700">'+(Number(e.amount)?money(e.amount,e.cur):'להשלים')+'</div>'+(e.status==='מתוכנן'?'<span class="tag">מתוכנן</span>':'')+'</div></button>').join('')||'<p class="muted">עוד אין הוצאות.</p>';
+  $('expenses').innerHTML='<h3>כל ההוצאות</h3>'+(L.map(e=>{const ci=CAT_IC[e.cat]||CAT_IC['אחר'];return '<button type="button" class="exp tap" data-exp="'+esc(e.id)+'"><span class="ico" style="background:'+ci[1]+'">'+svgI(ci[0])+'</span><div class="grow"><div style="font-weight:600">'+esc(e.title)+'</div><div class="meta">'+(e.paidBy?avatar(e.paidBy):'')+'<span>'+esc([e.cat,e.date].filter(Boolean).join(' · '))+'</span>'+(e.status==='מתוכנן'?'<span class="tag">מתוכנן</span>':'')+'</div></div><div class="amt">'+(Number(e.amount)?money(e.amount,e.cur):'<span class="tag">להשלים</span>')+'</div></button>'}).join('')||'<div class="empty">עוד אין הוצאות</div>');
   $('rateNote').textContent='שער יורו: '+rate().toFixed(2)+' ₪'+(ls.get('dolo-rate-date')?' (בנק אירופה, '+ls.get('dolo-rate-date')+')':'')+'. הסכומים בשקלים מחושבים לפי השער הזה.'}
 
 /* ======================= MORE ======================= */
 function renderMore(){const T=[['bookings','הזמנות'],['gear','ציוד'],['ideas','רעיונות'],['settings','הגדרות']];
   $('moreTabs').innerHTML=T.map(([k,l])=>'<button type="button" data-more="'+k+'" class="'+(S.more===k?'on':'')+'">'+l+'</button>').join('');
   T.forEach(([k])=>$('m-'+k).hidden=S.more!==k);
-  $('bookings').innerHTML=S.bookings.slice().sort((a,b)=>(a.order||99)-(b.order||99)).map(b=>'<button type="button" class="card tap" data-bk="'+esc(b.id)+'"><div class="row"><div class="grow"><div class="muted">'+esc(b.kind||'')+'</div><div style="font-weight:800">'+esc(b.name||'')+'</div><div>'+esc(b.dates||'')+'</div>'+(b.place?'<div class="muted">'+esc(b.place)+'</div>':'')+(b.price?'<div class="muted">מחיר: '+esc(b.price)+'</div>':'')+(b.conf?'<div class="muted">אישור: '+esc(b.conf)+'</div>':'')+(b.cancelBy?'<div class="muted">ביטול חינם עד: '+esc(b.cancelBy)+'</div>':'')+(b.notes?'<div class="muted plan">'+esc(b.notes)+'</div>':'')+'</div><span class="tag '+(b.status==='מאושר'?'ok':'')+'">'+esc(b.status||'חסר')+'</span></div></button>').join('')||'<p class="muted">עוד אין הזמנות.</p>';
-  const GF=[['all','הכול'],['נדב','נדב'],['יובל','יובל'],['משותף','משותף'],['left','חסר']];
+  $('bookings').innerHTML=S.bookings.slice().sort((a,b)=>(a.order||99)-(b.order||99)).map(b=>{const ki=KIND_IC[b.kind]||KIND_IC['אחר'],ok=b.status==='מאושר';
+    const kv=(k,v)=>v?'<div class="kv">'+k+' <b>'+esc(v)+'</b></div>':'';
+    return '<button type="button" class="ticket tap'+(ok?'':' missing')+'" data-bk="'+esc(b.id)+'"><div class="stub" style="background:'+(ok?ki[1]:'var(--mute)')+'">'+svgI(ki[0])+'<small>'+esc(b.kind||'')+'</small></div><div class="body"><div class="row" style="align-items:flex-start"><div class="grow nm">'+esc(b.name||'')+'</div><span class="tag '+(ok?'ok':'')+'">'+esc(b.status||'חסר')+'</span></div><div style="font-weight:500;margin-top:2px">'+esc(b.dates||'')+'</div>'+kv('',b.place)+kv('מחיר',b.price)+kv('אישור',b.conf)+kv('ביטול חינם עד',b.cancelBy)+(b.notes?'<div class="kv plan">'+esc(b.notes)+'</div>':'')+'</div></button>'}).join('')||'<div class="card empty">עוד אין הזמנות</div>';
+  const cnt=w=>{const a=S.gear.filter(g=>g.who===w);return[a.filter(g=>g.done).length,a.length]};
+  $('gprog').innerHTML=[['נדב','var(--nadav)'],['יובל','var(--yuval)'],['משותף','var(--glow)']].map(([w,c])=>{const [d,t]=cnt(w);return '<div><span class="muted">'+w+'</span><b>'+d+'/'+t+'</b><div class="bar"><i style="width:'+(t?d/t*100:0)+'%;background:'+c+'"></i></div></div>'}).join('');
+  const GF=[['all','הכול'],['נדב','נדב'],['יובל','יובל'],['משותף','משותף'],['left','עוד לא ארוז']];
   $('gFilters').innerHTML=GF.map(([k,l])=>'<button type="button" data-gf="'+k+'" class="'+(S.gFilter===k?'on':'')+'">'+l+'</button>').join('');
   let G=S.gear.slice();if(PEOPLE.includes(S.gFilter)||S.gFilter==='משותף')G=G.filter(g=>g.who===S.gFilter);if(S.gFilter==='left')G=G.filter(g=>!g.done);
   const groups={};G.forEach(g=>(groups[g.cat||'שונות']=groups[g.cat||'שונות']||[]).push(g));
-  const total=S.gear.length,done=S.gear.filter(g=>g.done).length;
-  $('gear').innerHTML='<p class="muted">ארוז: '+done+' מתוך '+total+'</p>'+Object.entries(groups).map(([c,arr])=>'<div class="card"><h3>'+esc(c)+'</h3>'+arr.sort((a,b)=>String(a.title).localeCompare(String(b.title))).map(g=>'<div class="item'+(g.done?' done':'')+'"><button type="button" class="chk'+(g.done?' on':'')+'" data-chk="gear:'+esc(g.id)+'" aria-label="ארוז"></button><div class="grow"><button type="button" class="t" data-gear="'+esc(g.id)+'">'+esc(g.title)+'</button><div class="muted">'+esc(g.who||'')+'</div></div></div>').join('')+'</div>').join('');
-  $('ideas').innerHTML=S.ideas.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(i=>'<div class="item"><div class="grow"><div>'+esc(i.text)+'</div><div class="muted">'+esc(i.by||'')+' · '+esc(fmtWhen(i.at))+'</div></div><button type="button" class="btn ghost" data-delidea="'+esc(i.id)+'" aria-label="מחיקה" style="min-height:36px;padding:4px 10px">✕</button></div>').join('')||'<p class="muted">עוד אין רעיונות.</p>'}
+  $('gear').innerHTML=Object.entries(groups).map(([c,arr])=>'<div class="card"><h3>'+esc(c)+'</h3>'+arr.sort((a,b)=>(!!a.done-!!b.done)||String(a.title).localeCompare(String(b.title))).map(g=>'<div class="item'+(g.done?' done':'')+'"><button type="button" class="chk'+(g.done?' on':'')+'" data-chk="gear:'+esc(g.id)+'" aria-label="ארוז"></button><div class="grow"><button type="button" class="t" data-gear="'+esc(g.id)+'">'+esc(g.title)+'</button><div class="meta">'+(g.who==='משותף'?'<span>משותף</span>':avatar(g.who))+'</div></div></div>').join('')+'</div>').join('')||'<div class="card empty">אין כאן כלום</div>';
+  $('ideas').innerHTML=S.ideas.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(i=>'<div class="note"><button type="button" class="x" data-delidea="'+esc(i.id)+'" aria-label="מחיקה">×</button><div style="padding-inline-end:20px">'+esc(i.text)+'</div><div class="meta">'+avatar(i.by)+'<span>'+esc(fmtWhen(i.at))+'</span></div></div>').join('')||'<div class="card empty" style="column-span:all">עוד אין רעיונות</div>'}
 
 /* ======================= MAP ======================= */
 let map=null,layer=null;
-const KIND={h:['#2c2836','ל'],w:['#ff6a4d','ה'],t:['#3a7bd5','ת'],x:['#8a6d3b','ה']};
-function pinIcon(kind,label){const [c]=KIND[kind]||KIND.w;return L.divIcon({className:'',html:'<div class="pin" style="background:'+c+'"><span>'+esc(label)+'</span></div>',iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]})}
+const KIND={h:['#2b2140','לינה'],w:['#ff6b5a','הליכה ותצפית'],t:['#3d7fe0','תחבורה'],x:['#a0782e','היסטוריה']};
+$('legend').innerHTML=Object.values(KIND).map(([c,l])=>'<span><i style="background:'+c+'"></i>'+l+'</span>').join('');
+function pinIcon(kind,label){const [c]=KIND[kind]||KIND.w;return L.divIcon({className:'',html:'<div class="pin" style="background:'+c+'"><span>'+esc(label)+'</span></div>',iconSize:[32,32],iconAnchor:[16,32],popupAnchor:[0,-30]})}
 function initMap(){if(!window.L){$('mapNote').textContent='המפה לא נטענה. בדקו חיבור.';return}
   if(!map){map=L.map('map',{zoomControl:true,attributionControl:true});
     const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
     const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,subdomains:'abc',attribution:'© OpenStreetMap · © OpenTopoMap (CC-BY-SA)'});
     L.control.layers({'רגילה':osm,'טופוגרפית':topo},null,{position:'topright'}).addTo(map);
     layer=L.layerGroup().addTo(map)}
-  setTimeout(()=>map.invalidateSize(),50);renderMapChips();drawMap()}
-function renderMapChips(){$('mapChips').innerHTML='<button type="button" data-md="all" class="'+(S.mapDay==='all'?'on':'')+'">כל הטיול</button>'+TRIP_DAYS.map(k=>{const l=dayLabel(k);return '<button type="button" data-md="'+k+'" class="'+(S.mapDay===k?'on':'')+'">'+l.num+'.6<small>'+l.dow+'</small></button>'}).join('')}
+  setTimeout(()=>map.invalidateSize(),60);renderMapChips();drawMap()}
+function renderMapChips(){$('mapChips').innerHTML='<button type="button" data-md="all" class="'+(S.mapDay==='all'?'on':'')+'">כל הטיול</button>'+TRIP_DAYS.map(k=>{const l=dayInfo(k);return '<button type="button" data-md="'+k+'" class="daychip'+(S.mapDay===k?' on':'')+'"><b>'+l.num+'</b><small>'+l.dows+'</small><i style="background:'+REG[REG_OF(k)][1]+'"></i></button>'}).join('')}
 async function drawMap(){if(!map)return;layer.clearLayers();const tok=++drawMap.t;
   const days=S.mapDay==='all'?TRIP_DAYS:[S.mapDay];const ids=new Set(),legs=[];
   days.forEach(k=>{const p=PLAN[k];if(!p)return;p.drive.forEach(x=>ids.add(x));(p.pins||[]).forEach(x=>ids.add(x));for(let i=0;i<p.drive.length-1;i++)legs.push([p.drive[i],p.drive[i+1],k])});
   if(S.mapDay==='all'){['VCE','MXP'].forEach(x=>ids.add(x))}
-  const dayOf={};TRIP_DAYS.forEach(k=>{const p=PLAN[k];[...p.drive,...(p.pins||[])].forEach(x=>{(dayOf[x]=dayOf[x]||[]).push(dayLabel(k).num+'.6')})});
-  const pts=[];ids.forEach(id=>{const [n,la,ln,kind]=P[id];pts.push([la,ln]);
-    L.marker([la,ln],{icon:pinIcon(kind,(dayOf[id]||[''])[0].split('.')[0])}).bindPopup('<b>'+esc(n)+'</b><br>'+esc((dayOf[id]||[]).filter((v,i,a)=>a.indexOf(v)===i).join(', '))+'<br><a href="https://www.google.com/maps/search/?api=1&query='+la+','+ln+'" target="_blank" rel="noopener">פתיחה במפות</a>').addTo(layer)});
+  const dayOf={};TRIP_DAYS.forEach(k=>{const p=PLAN[k];[...p.drive,...(p.pins||[])].forEach(x=>{(dayOf[x]=dayOf[x]||[]).push(dayInfo(k).num)})});
+  const pts=[];ids.forEach(id=>{const [n,la,ln,kind]=P[id];pts.push([la,ln]);const ds=(dayOf[id]||[]).filter((v,i,a)=>a.indexOf(v)===i);
+    L.marker([la,ln],{icon:pinIcon(kind,ds[0]||'')}).bindPopup('<b>'+esc(n)+'</b><br>'+(ds.length?'ימים: '+ds.join(', ')+' ביוני<br>':'')+'<a href="https://www.google.com/maps/search/?api=1&query='+la+','+ln+'" target="_blank" rel="noopener">פתיחה בגוגל מפות</a>').addTo(layer)});
   if(pts.length)map.fitBounds(L.latLngBounds(pts).pad(.15),{maxZoom:12});
-  for(const [a,b] of legs){const r=await leg(a,b);if(tok!==drawMap.t)return;
-    const line=r?r.geo.map(([x,y])=>[y,x]):[[P[a][1],P[a][2]],[P[b][1],P[b][2]]];
-    L.polyline(line,{color:'#2c2836',weight:5,opacity:.85,dashArray:r?null:'6 8'}).addTo(layer);
-    L.polyline(line,{color:'#ff6a4d',weight:2,opacity:.95}).bindTooltip(r?fmtMin(r.min)+' · '+Math.round(r.km)+' ק״מ':'').addTo(layer)}}
+  for(const [a,b,k] of legs){const r=await leg(a,b);if(tok!==drawMap.t)return;
+    const line=r?r.geo.map(([x,y])=>[y,x]):[[P[a][1],P[a][2]],[P[b][1],P[b][2]]],col=REG[REG_OF(k)][1];
+    L.polyline(line,{color:'#fff',weight:7,opacity:.9}).addTo(layer);
+    L.polyline(line,{color:col,weight:4,opacity:1,dashArray:r?null:'6 8'}).bindTooltip(r?fmtMin(r.min)+' · '+Math.round(r.km)+' ק״מ':'').addTo(layer)}}
 drawMap.t=0;
 
 /* ======================= sheet editors ======================= */
@@ -451,22 +620,23 @@ function openSheet(html,onSave,onDel){$('sheetBox').innerHTML=html+'<div class="
   if(onDel)$('shDel').onclick=()=>{$('shDel').textContent='לחיצה נוספת מוחקת';$('shDel').onclick=async()=>{await onDel();closeSheet()}}}
 function closeSheet(){$('sheet').classList.remove('on')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const fld=(id,label,val,type)=>'<label for="'+id+'">'+label+'</label>'+(type==='area'?'<textarea id="'+id+'">'+esc(val)+'</textarea>':Array.isArray(type)?'<select id="'+id+'">'+type.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input id="'+id+'" '+(type==='num'?'inputmode="decimal" ':'')+(type==='date'?'type="date" ':'')+'value="'+esc(val)+'">');
 const v=id=>$(id).value.trim();
 const stamp=()=>({editedBy:who||'',editedAt:new Date().toISOString()});
 function editTask(t){t=t||{};openSheet('<h2>'+(t.id?'עריכת משימה':'משימה חדשה')+'</h2>'+fld('fT','מה צריך לעשות',t.title||'')+fld('fW','אחראי',t.who||who||'שנינו',['נדב','יובל','שנינו'])+fld('fD','עד מתי',t.due||'')+fld('fC','קטגוריה',t.cat||'')+fld('fP','חשיבות',t.prio===1?'דחוף':'רגיל',['רגיל','דחוף'])+fld('fN','הערה',t.note||'','area'),
   ()=>save('tasks',t.id||uid('t'),{...t,title:v('fT')||'משימה',who:v('fW'),due:v('fD'),cat:v('fC'),prio:v('fP')==='דחוף'?1:3,note:v('fN'),done:!!t.done,...stamp()}),t.id?()=>del('tasks',t.id):null)}
-function editDay(d){openSheet('<h2>עריכת '+d.id.slice(8)+'.6</h2>'+fld('fT','כותרת',d.title||'')+fld('fB','לינה',d.base||'')+fld('fP','תוכנית (שורה לכל דבר)',d.plan||'','area')+fld('fN','הערות',d.notes||'','area'),
+function editDay(d){openSheet('<h2>עריכת '+d.id.slice(8)+'.6</h2>'+fld('fT','כותרת',d.title||'')+fld('fB','לינה',d.base||'')+fld('fP','תוכנית (שורה לכל דבר, אפשר להתחיל בשעה)',d.plan||'','area')+fld('fN','הערות',d.notes||'','area'),
   ()=>save('days',d.id,{...d,title:v('fT'),base:v('fB'),plan:$('fP').value,notes:$('fN').value,...stamp()}))}
 function editBooking(b){b=b||{};openSheet('<h2>'+(b.id?'עריכת הזמנה':'הזמנה חדשה')+'</h2>'+fld('fK','סוג',b.kind||'מלון',['טיסה','מלון','רכב','מסעדה','כרטיס','ביטוח','אחר'])+fld('fNm','שם',b.name||'')+fld('fDt','תאריכים',b.dates||'')+fld('fPl','מקום / כתובת',b.place||'')+fld('fPr','מחיר',b.price||'')+fld('fCf','מספר אישור',b.conf||'')+fld('fCb','ביטול חינם עד',b.cancelBy||'')+fld('fSt','סטטוס',b.status||'חסר',['חסר','בבדיקה','מאושר'])+fld('fNt','הערות',b.notes||'','area'),
   ()=>save('bookings',b.id||uid('b'),{...b,kind:v('fK'),name:v('fNm')||'הזמנה',dates:v('fDt'),place:v('fPl'),price:v('fPr'),conf:v('fCf'),cancelBy:v('fCb'),status:v('fSt'),notes:$('fNt').value,order:b.order||50,...stamp()}),b.id?()=>del('bookings',b.id):null)}
 function editExp(e){e=e||{};openSheet('<h2>'+(e.id?'עריכת הוצאה':'הוצאה חדשה')+'</h2>'+fld('fT','על מה',e.title||'')+fld('fA','סכום',e.amount||'','num')+fld('fCu','מטבע',e.cur==='EUR'?'יורו':'שקל',['יורו','שקל'])+fld('fC','קטגוריה',e.cat||'אוכל',['טיסות','לינה','רכב ודלק','אוכל','רכבלים ואטרקציות','קניות','אחר'])+fld('fW','מי שילם',e.paidBy||who||'',['','נדב','יובל'])+fld('fS','סטטוס',e.status||'שולם',['שולם','מתוכנן'])+fld('fD','תאריך',e.date||todayKey(),'date'),
   ()=>save('expenses',e.id||uid('e'),{...e,title:v('fT')||'הוצאה',amount:Number(v('fA').replace(',','.'))||0,cur:v('fCu')==='יורו'?'EUR':'ILS',cat:v('fC'),paidBy:v('fW'),status:v('fS'),date:v('fD'),...stamp()}),e.id?()=>del('expenses',e.id):null)}
-function editGear(g){g=g||{};openSheet('<h2>'+(g.id?'עריכת פריט':'פריט חדש')+'</h2>'+fld('fT','פריט',g.title||'')+fld('fW','של מי',g.who||'משותף',['משותף','נדב','יובל'])+fld('fC','קטגוריה',g.cat||'',['מסמכים וכסף','הליכה','בגדים','ספא וערב','טכנולוגיה','בריאות','שונות']),
+function editGear(g){g=g||{};openSheet('<h2>'+(g.id?'עריכת פריט':'פריט חדש')+'</h2>'+fld('fT','פריט',g.title||'')+fld('fW','של מי',g.who||'משותף',['משותף','נדב','יובל'])+fld('fC','קטגוריה',g.cat||'שונות',['מסמכים וכסף','הליכה','בגדים','ספא וערב','טכנולוגיה','בריאות','שונות']),
   ()=>save('gear',g.id||uid('g'),{...g,title:v('fT')||'פריט',who:v('fW'),cat:v('fC'),done:!!g.done,...stamp()}),g.id?()=>del('gear',g.id):null)}
 function editTarget(){const m=S.meta.find(x=>x.id==='budget')||{};openSheet('<h2>תקציב כולל</h2>'+fld('fT','סכום בשקלים',m.target||'','num')+fld('fR','שער יורו (ריק = אוטומטי)',m.rate||'','num'),
   ()=>save('meta','budget',{...m,target:Number(v('fT'))||0,rate:Number(v('fR'))||0}))}
-function askWho(){$('sheetBox').innerHTML='<h2>מי מחזיק את הטלפון?</h2><p class="muted">כך רואים מי סגר כל משימה ומי שילם.</p><div class="who">'+PEOPLE.map(p=>'<button type="button" class="btn dark" data-who="'+p+'">'+p+'</button>').join('')+'</div>';
+function askWho(){$('sheetBox').innerHTML='<h2>מי מחזיק את הטלפון?</h2><p class="muted">כך רואים מי סגר כל משימה ומי שילם.</p><div class="who">'+PEOPLE.map((p,i)=>'<button type="button" data-who="'+p+'" style="background:var(--'+(i?'yuval':'nadav')+')"><span>'+p[0]+'</span>'+p+'</button>').join('')+'</div>';
   $('sheet').classList.add('on');$('sheetBox').querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{setWho(b.dataset.who);closeSheet();renderAll()})}
 
 /* ======================= events ======================= */
