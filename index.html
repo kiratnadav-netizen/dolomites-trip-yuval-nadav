@@ -292,7 +292,7 @@ function setWho(n){who=n;if(n)ls.set('dolo-who',n);$('meBtn').textContent=n?('א
 
 /* ======================= backend (Supabase RPC) ======================= */
 async function rpc(fn,body){
-  const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'apikey':CFG.key,'Content-Type':'application/json'},/^eyJ/.test(CFG.key)?{'Authorization':'Bearer '+CFG.key}:{}),body:JSON.stringify(body)});
   if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(t||('HTTP '+r.status));e.status=r.status;e.bad=/bad code/.test(t);throw e}
   const txt=await r.text();return txt?JSON.parse(txt):null}
 async function pull(){
